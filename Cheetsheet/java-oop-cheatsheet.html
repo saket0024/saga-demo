@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Java OOP Concepts Cheat Sheet</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;500;600;700;800;900&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0d0f14; --surface: #141720; --surface2: #1c2030; --border: #252a3a;
+    --orange: #ff6b2b; --yellow: #f5c518; --blue: #3b8eff; --teal: #00c9a7;
+    --purple: #a78bfa; --red: #ff4d6d; --green: #22c55e;
+    --text: #e8eaf0; --text-muted: #8892a4;
+    --mono: 'JetBrains Mono', monospace; --sans: 'Inter', sans-serif;
+  }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); padding: 24px; min-width: 900px; }
+  .header { text-align: center; margin-bottom: 28px; }
+  .header-eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: 3px; color: var(--orange); text-transform: uppercase; margin-bottom: 8px; }
+  .header h1 { font-size: 44px; font-weight: 900; letter-spacing: -1px; line-height: 1; }
+  .header h1 .accent { color: var(--orange); }
+  .header-sub { margin-top: 8px; font-size: 13px; color: var(--text-muted); font-family: var(--mono); }
+  .header-line { display: flex; align-items: center; gap: 10px; margin-top: 14px; justify-content: center; }
+  .pill { background: var(--orange); color: #fff; font-size: 10px; font-weight: 700; padding: 3px 10px; border-radius: 20px; letter-spacing: 1px; text-transform: uppercase; }
+  .pill.blue { background: var(--blue); } .pill.teal { background: var(--teal); color: #0d0f14; } .pill.purple { background: var(--purple); color: #0d0f14; } .pill.green { background: var(--green); color: #0d0f14; }
+  .section-title { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .section-badge { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; flex-shrink: 0; }
+  .section-title h2 { font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
+  .section-title .line { flex: 1; height: 1px; background: var(--border); }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 18px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; position: relative; overflow: hidden; }
+  .card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--accent, var(--orange)); }
+  .card.blue { --accent: var(--blue); } .card.teal { --accent: var(--teal); } .card.purple { --accent: var(--purple); } .card.yellow { --accent: var(--yellow); } .card.green { --accent: var(--green); } .card.red { --accent: var(--red); }
+  .card-icon { font-size: 22px; margin-bottom: 6px; }
+  .card-title { font-size: 12px; font-weight: 700; color: var(--accent, var(--orange)); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; }
+  .card-desc { font-size: 11.5px; color: var(--text-muted); line-height: 1.5; }
+  .card-example { margin-top: 8px; background: var(--surface2); border-radius: 6px; padding: 6px 8px; font-family: var(--mono); font-size: 10px; color: var(--yellow); }
+  .card-example .label { color: var(--text-muted); font-size: 9px; text-transform: uppercase; letter-spacing: 1px; display: block; margin-bottom: 2px; }
+  .code-block { background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; font-family: var(--mono); font-size: 10.5px; color: var(--yellow); line-height: 1.6; margin-top: 8px; }
+  .code-block .kw { color: var(--blue); } .code-block .cm { color: var(--text-muted); } .code-block .str { color: var(--green); } .code-block .cls { color: var(--teal); }
+  .compare-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 6px; }
+  .compare-table th { background: var(--surface2); color: var(--text-muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; padding: 5px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+  .compare-table td { padding: 5px 8px; border-bottom: 1px solid var(--border); color: var(--text); font-size: 10.5px; vertical-align: top; }
+  .compare-table tr:last-child td { border-bottom: none; }
+  .hl { background: #ff6b2b22; color: var(--orange); padding: 1px 5px; border-radius: 3px; font-family: var(--mono); font-size: 10px; }
+  .hl.blue { background: #3b8eff22; color: var(--blue); } .hl.teal { background: #00c9a722; color: var(--teal); } .hl.green { background: #22c55e22; color: var(--green); } .hl.red { background: #ff4d6d22; color: var(--red); } .hl.purple { background: #a78bfa22; color: var(--purple); }
+  .good-bad { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+  .good { font-size: 11px; color: var(--green); padding-left: 14px; position: relative; line-height: 1.4; }
+  .good::before { content: '✓'; position: absolute; left: 0; font-weight: 700; }
+  .bad { font-size: 11px; color: var(--red); padding-left: 14px; position: relative; line-height: 1.4; }
+  .bad::before { content: '✗'; position: absolute; left: 0; font-weight: 700; }
+  .qa-item { margin-bottom: 8px; font-size: 11px; }
+  .qa-q { color: var(--yellow); font-weight: 700; }
+  .qa-a { color: var(--text); font-size: 10.5px; margin-top: 2px; padding-left: 12px; }
+  .footer { text-align: center; margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); font-family: var(--mono); font-size: 11px; color: var(--text-muted); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-eyebrow">Java Interview Prep · Senior Engineer</div>
+  <h1><span class="accent">OOP</span><span> Concepts</span></h1>
+  <div class="header-sub">Encapsulation · Abstraction · Inheritance · Polymorphism</div>
+  <div class="header-line">
+    <span class="pill">Java 21</span><span class="pill blue">4 Pillars</span><span class="pill teal">Interview Ready</span><span class="pill purple">Last-Minute Revision</span>
+  </div>
+</div>
+
+<!-- SECTION 1: FOUR PILLARS -->
+<div class="section-title">
+  <div class="section-badge" style="background:#ff6b2b22;color:var(--orange);">1</div>
+  <h2 style="color:var(--orange);">The Four Pillars</h2>
+  <div class="line"></div>
+</div>
+<div class="grid-4">
+  <div class="card">
+    <div class="card-icon">🔒</div>
+    <div class="card-title">Encapsulation</div>
+    <div class="card-desc">Bundling data + methods; hiding internals via access modifiers.<br><br><span style="color:var(--text-muted);">Analogy:</span> ATM — you press buttons, can't touch internal cash.</div>
+    <div class="code-block"><span class="kw">private</span> String pan;<br><span class="kw">public</span> String getPan() {<br>&nbsp;&nbsp;<span class="kw">return</span> mask(pan);<br>}</div>
+  </div>
+  <div class="card blue">
+    <div class="card-icon">🎭</div>
+    <div class="card-title">Abstraction</div>
+    <div class="card-desc">Exposing only essential features; hiding implementation details.<br><br><span style="color:var(--text-muted);">Analogy:</span> Car steering wheel — you steer, don't manage engine internals.</div>
+    <div class="code-block"><span class="kw">interface</span> <span class="cls">PaymentGateway</span> {<br>&nbsp;&nbsp;<span class="cls">Result</span> charge(<span class="cls">Request</span> r);<br>} <span class="cm">// impl hidden</span></div>
+  </div>
+  <div class="card teal">
+    <div class="card-icon">🧬</div>
+    <div class="card-title">Inheritance</div>
+    <div class="card-desc">Child class acquires parent properties/methods. Promotes reuse.<br><br><span style="color:var(--text-muted);">Analogy:</span> Child inherits traits from parent but has own identity.</div>
+    <div class="code-block"><span class="kw">class</span> <span class="cls">CreditCard</span><br>&nbsp;&nbsp;<span class="kw">extends</span> <span class="cls">Payment</span> {<br>&nbsp;&nbsp;String cvv;<br>}</div>
+  </div>
+  <div class="card purple">
+    <div class="card-icon">🔀</div>
+    <div class="card-title">Polymorphism</div>
+    <div class="card-desc">Same interface, different behaviors. One name — many forms.<br><br><span style="color:var(--text-muted);">Analogy:</span> "Shape.draw()" draws differently for Circle vs Rectangle.</div>
+    <div class="code-block"><span class="cls">Payment</span> p = <span class="kw">new</span> <span class="cls">UPI</span>();<br>p.charge(100); <span class="cm">// UPI.charge</span><br>p = <span class="kw">new</span> <span class="cls">Card</span>();<br>p.charge(100); <span class="cm">// Card.charge</span></div>
+  </div>
+</div>
+
+<!-- SECTION 2: CLASS ANATOMY -->
+<div class="section-title">
+  <div class="section-badge" style="background:#3b8eff22;color:var(--blue);">2</div>
+  <h2 style="color:var(--blue);">Class Anatomy & Object Lifecycle</h2>
+  <div class="line"></div>
+</div>
+<div class="grid-2">
+  <div class="card blue">
+    <div class="card-title">Class Structure</div>
+    <div class="code-block">
+<span class="kw">public class</span> <span class="cls">BankAccount</span> {<br>
+&nbsp;&nbsp;<span class="cm">// 1. Fields (state)</span><br>
+&nbsp;&nbsp;<span class="kw">private</span> String id;<br>
+&nbsp;&nbsp;<span class="kw">private static int</span> count = 0;<br><br>
+&nbsp;&nbsp;<span class="cm">// 2. Static initialiser block</span><br>
+&nbsp;&nbsp;<span class="kw">static</span> { System.out.println(<span class="str">"Class loaded"</span>); }<br><br>
+&nbsp;&nbsp;<span class="cm">// 3. Instance init block</span><br>
+&nbsp;&nbsp;{ count++; }<br><br>
+&nbsp;&nbsp;<span class="cm">// 4. Constructor</span><br>
+&nbsp;&nbsp;<span class="kw">public</span> BankAccount(String id) { <span class="kw">this</span>.id = id; }<br><br>
+&nbsp;&nbsp;<span class="cm">// 5. Getters/Setters</span><br>
+&nbsp;&nbsp;<span class="kw">public</span> String getId() { <span class="kw">return</span> id; }<br><br>
+&nbsp;&nbsp;<span class="cm">// 6. Business methods</span><br>
+&nbsp;&nbsp;<span class="kw">public void</span> deposit(<span class="kw">double</span> amt) { ... }<br>
+}
+    </div>
+  </div>
+  <div class="card teal">
+    <div class="card-title">Object Lifecycle & Memory</div>
+    <div class="code-block">
+<span class="cm">// 1. Class Loading (once per JVM)</span><br>
+<span class="cm">// ClassLoader → Metaspace</span><br>
+<span class="cm">// Static fields + static blocks run</span><br><br>
+<span class="cm">// 2. Object Instantiation</span><br>
+<span class="cls">BankAccount</span> acc = <span class="kw">new</span> <span class="cls">BankAccount</span>(<span class="str">"A1"</span>);<br>
+<span class="cm">// Heap: object fields stored here</span><br>
+<span class="cm">// Stack: reference 'acc' stored here</span><br><br>
+<span class="cm">// 3. Usage</span><br>
+acc.deposit(1000);<br><br>
+<span class="cm">// 4. GC Eligibility</span><br>
+acc = <span class="kw">null</span>; <span class="cm">// no strong ref → GC</span>
+    </div>
+    <div style="margin-top:10px;">
+      <table class="compare-table">
+        <tr><th>Area</th><th>Stores</th><th>Lifecycle</th></tr>
+        <tr><td><span class="hl blue">Stack</span></td><td>References, primitives, frames</td><td>Method scope</td></tr>
+        <tr><td><span class="hl teal">Heap</span></td><td>Objects, arrays, instance fields</td><td>GC managed</td></tr>
+        <tr><td><span class="hl purple">Metaspace</span></td><td>Class metadata, static fields</td><td>Class load</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 3: ENCAPSULATION -->
+<div class="section-title">
+  <div class="section-badge" style="background:#00c9a722;color:var(--teal);">3</div>
+  <h2 style="color:var(--teal);">Encapsulation in Depth</h2>
+  <div class="line"></div>
+</div>
+<div class="grid-3">
+  <div class="card teal">
+    <div class="card-title">Private Fields + Accessors</div>
+    <div class="code-block">
+<span class="kw">public class</span> <span class="cls">Card</span> {<br>
+&nbsp;&nbsp;<span class="kw">private</span> String pan; <span class="cm">// hidden</span><br>
+&nbsp;&nbsp;<span class="kw">private</span> String cvv; <span class="cm">// hidden</span><br><br>
+&nbsp;&nbsp;<span class="kw">public</span> String getPan() {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> <span class="str">"****"</span> + pan.substring(12);<br>
+&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;<span class="kw">public void</span> setCvv(String c) {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm">// validate before setting</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span>(c.matches(<span class="str">"\\d{3,4}"</span>)) cvv=c;<br>
+&nbsp;&nbsp;}<br>
+}
+    </div>
+  </div>
+  <div class="card green">
+    <div class="card-title">Immutable Class Recipe</div>
+    <div class="good-bad">
+      <div class="good">Declare class as <span class="hl green">final</span></div>
+      <div class="good">All fields <span class="hl green">private final</span></div>
+      <div class="good">No setters — only getters</div>
+      <div class="good">Defensive copy on mutable inputs</div>
+      <div class="good">Defensive copy on mutable returns</div>
+    </div>
+    <div class="code-block" style="margin-top:8px;">
+<span class="kw">public final class</span> <span class="cls">Money</span> {<br>
+&nbsp;&nbsp;<span class="kw">private final</span> BigDecimal amt;<br>
+&nbsp;&nbsp;<span class="kw">private final</span> String currency;<br>
+&nbsp;&nbsp;<span class="kw">public</span> Money(<span class="cls">BigDecimal</span> a, String c){<br>
+&nbsp;&nbsp;&nbsp;&nbsp;amt = a; currency = c;<br>
+&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;<span class="kw">public</span> BigDecimal getAmt(){<span class="kw">return</span> amt;}<br>
+}
+    </div>
+  </div>
+  <div class="card purple">
+    <div class="card-title">Access Modifiers</div>
+    <table class="compare-table">
+      <tr><th>Modifier</th><th>Class</th><th>Package</th><th>Subclass</th><th>World</th></tr>
+      <tr><td><span class="hl red">private</span></td><td>✓</td><td>✗</td><td>✗</td><td>✗</td></tr>
+      <tr><td><span class="hl">default</span></td><td>✓</td><td>✓</td><td>✗</td><td>✗</td></tr>
+      <tr><td><span class="hl blue">protected</span></td><td>✓</td><td>✓</td><td>✓</td><td>✗</td></tr>
+      <tr><td><span class="hl green">public</span></td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+    </table>
+    <div style="margin-top:8px;font-size:10.5px;color:var(--text-muted);">Rule: use the <span style="color:var(--purple);">most restrictive</span> access that still works. Prefer private fields always.</div>
+  </div>
+</div>
+
+<!-- SECTION 4: ABSTRACTION -->
+<div class="section-title">
+  <div class="section-badge" style="background:#f5c51822;color:var(--yellow);">4</div>
+  <h2 style="color:var(--yellow);">Abstraction</h2>
+  <div class="line"></div>
+</div>
+<div class="grid-2">
+  <div class="card yellow">
+    <div class="card-title">Abstract Class vs Interface</div>
+    <table class="compare-table">
+      <tr><th>Feature</th><th>Abstract Class</th><th>Interface</th></tr>
+      <tr><td>Constructor</td><td>✓ Yes</td><td>✗ No</td></tr>
+      <tr><td>Fields</td><td>Any type</td><td>public static final only</td></tr>
+      <tr><td>Default methods</td><td>✓ Yes</td><td>✓ Java 8+</td></tr>
+      <tr><td>Multiple inherit</td><td>✗ Single only</td><td>✓ Multiple</td></tr>
+      <tr><td>State</td><td>✓ Can hold state</td><td>✗ No instance state</td></tr>
+      <tr><td>When to use</td><td>IS-A + shared code</td><td>CAN-DO contract</td></tr>
+    </table>
+    <div style="margin-top:8px;font-size:10.5px;color:var(--text-muted);">Java 8+: interfaces can have <span class="hl teal">default</span> and <span class="hl teal">static</span> methods. Java 9+: <span class="hl blue">private</span> methods in interfaces.</div>
+  </div>
+  <div class="card blue">
+    <div class="card-title">Functional Interface (Java 8+)</div>
+    <div class="card-desc">Exactly <span style="color:var(--blue);">one abstract method</span>. Can be used as lambda target. <code style="font-family:var(--mono);font-size:10px;">@FunctionalInterface</code> enforces this.</div>
+    <div class="code-block">
+<span class="kw">@FunctionalInterface</span><br>
+<span class="kw">interface</span> <span class="cls">PaymentProcessor</span> {<br>
+&nbsp;&nbsp;<span class="cls">Result</span> process(<span class="cls">Request</span> r); <span class="cm">// one abstract</span><br>
+&nbsp;&nbsp;<span class="kw">default void</span> log() { ... } <span class="cm">// ok</span><br>
+}<br><br>
+<span class="cm">// Lambda usage:</span><br>
+<span class="cls">PaymentProcessor</span> pp = r -> gateway.charge(r);<br><br>
+<span class="cm">// Built-in functional interfaces:</span><br>
+<span class="cm">// Function&lt;T,R&gt;  Predicate&lt;T&gt;</span><br>
+<span class="cm">// Consumer&lt;T&gt;   Supplier&lt;T&gt;</span><br>
+<span class="cm">// BiFunction&lt;T,U,R&gt;  UnaryOperator&lt;T&gt;</span>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 5: POLYMORPHISM -->
+<div class="section-title">
+  <div class="section-badge" style="background:#a78bfa22;color:var(--purple);">5</div>
+  <h2 style="color:var(--purple);">Polymorphism</h2>
+  <div class="line"></div>
+</div>
+<div class="grid-3">
+  <div class="card purple">
+    <div class="card-title">Compile-time (Overloading)</div>
+    <div class="card-desc">Same method name, different parameters. Resolved at <span style="color:var(--purple);">compile time</span> by compiler.</div>
+    <div class="code-block">
+<span class="kw">class</span> <span class="cls">Payment</span> {<br>
+&nbsp;&nbsp;<span class="kw">void</span> pay(<span class="kw">int</span> amt) { ... }<br>
+&nbsp;&nbsp;<span class="kw">void</span> pay(<span class="kw">double</span> amt) { ... }<br>
+&nbsp;&nbsp;<span class="kw">void</span> pay(String upi,<span class="kw">int</span> amt){ ... }<br>
+}<br>
+<span class="cm">// Compiler picks by signature</span><br>
+<span class="cm">// Return type alone NOT enough</span>
+    </div>
+  </div>
+  <div class="card orange">
+    <div class="card-title">Runtime (Overriding)</div>
+    <div class="card-desc">Subclass redefines parent method. Resolved at <span style="color:var(--orange);">runtime</span> by JVM. Requires same signature.</div>
+    <div class="code-block">
+<span class="kw">class</span> <span class="cls">Payment</span> {<br>
+&nbsp;&nbsp;<span class="kw">void</span> charge() {System.out.println(<span class="str">"base"</span>);}<br>
+}<br>
+<span class="kw">class</span> <span class="cls">UPI</span> <span class="kw">extends</span> <span class="cls">Payment</span> {<br>
+&nbsp;&nbsp;@Override<br>
+&nbsp;&nbsp;<span class="kw">void</span> charge() {System.out.println(<span class="str">"UPI"</span>);}<br>
+}<br>
+<span class="cls">Payment</span> p = <span class="kw">new</span> <span class="cls">UPI</span>();<br>
+p.charge(); <span class="cm">// prints "UPI" ← runtime!</span>
+    </div>
+  </div>
+  <div class="card teal">
+    <div class="card-title">Dynamic Dispatch (vtable)</div>
+    <div class="card-desc">JVM uses <span style="color:var(--teal);">virtual method table</span> per class. Reference type determines table; actual object determines method called.</div>
+    <div class="code-block">
+<span class="cm">// Reference: Payment (table lookup)</span><br>
+<span class="cm">// Object: UPI (actual method)</span><br>
+<span class="cls">Payment</span> p = <span class="kw">new</span> <span class="cls">UPI</span>();<br><br>
+<span class="cm">// JVM vtable resolution:</span><br>
+<span class="cm">// 1. Get object's actual class → UPI</span><br>
+<span class="cm">// 2. Look up charge() in UPI vtable</span><br>
+<span class="cm">// 3. Call UPI.charge() → "UPI"</span><br><br>
+<span class="cm">// Static methods: NOT polymorphic</span><br>
+<span class="cm">// Private methods: NOT polymorphic</span>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 6: OBJECT CLASS METHODS -->
+<div class="section-title">
+  <div class="section-badge" style="background:#22c55e22;color:var(--green);">6</div>
+  <h2 style="color:var(--green);">Object Class Methods</h2>
+  <div class="line"></div>
+</div>
+<div class="grid-4">
+  <div class="card green">
+    <div class="card-title">equals() Contract</div>
+    <div class="card-desc" style="font-size:10.5px;">Reflexive · Symmetric · Transitive · Consistent · null→false</div>
+    <div class="code-block" style="font-size:10px;">
+@Override<br>
+<span class="kw">public boolean</span> equals(Object o){<br>
+&nbsp;&nbsp;<span class="kw">if</span>(o==<span class="kw">this</span>) <span class="kw">return true</span>;<br>
+&nbsp;&nbsp;<span class="kw">if</span>(!(o <span class="kw">instanceof</span> Order)) <span class="kw">return false</span>;<br>
+&nbsp;&nbsp;Order other = (Order)o;<br>
+&nbsp;&nbsp;<span class="kw">return</span> Objects.equals(id, other.id);<br>
+}
+    </div>
+    <div class="bad" style="margin-top:6px;">Using == instead of equals() for Strings</div>
+  </div>
+  <div class="card blue">
+    <div class="card-title">hashCode() Contract</div>
+    <div class="card-desc" style="font-size:10.5px;">If equals() true → same hashCode MUST be true. Same object → same hash always.</div>
+    <div class="code-block" style="font-size:10px;">
+@Override<br>
+<span class="kw">public int</span> hashCode(){<br>
+&nbsp;&nbsp;<span class="kw">return</span> Objects.hash(id, amount);<br>
+}<br>
+<span class="cm">// Always override both</span><br>
+<span class="cm">// equals without hashCode</span><br>
+<span class="cm">// breaks HashMap/HashSet!</span>
+    </div>
+    <div class="bad" style="margin-top:6px;">Override equals without hashCode</div>
+  </div>
+  <div class="card yellow">
+    <div class="card-title">toString()</div>
+    <div class="card-desc" style="font-size:10.5px;">Called implicitly in String concat + logging. Default: ClassName@hexHashCode</div>
+    <div class="code-block" style="font-size:10px;">
+@Override<br>
+<span class="kw">public</span> String toString(){<br>
+&nbsp;&nbsp;<span class="kw">return</span> <span class="str">"Order{"</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;+<span class="str">"id='"</span>+id+<span class="str">"'"</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;+<span class="str">",amt="</span>+amount<br>
+&nbsp;&nbsp;&nbsp;&nbsp;+<span class="str">"}"</span>;<br>
+}<span class="cm">// Lombok: @ToString</span>
+    </div>
+    <div class="bad" style="margin-top:6px;">Never log sensitive fields (PAN/CVV)</div>
+  </div>
+  <div class="card red">
+    <div class="card-title">clone()</div>
+    <div class="card-desc" style="font-size:10.5px;">Implement Cloneable + override clone(). Shallow by default — nested objects share reference.</div>
+    <div class="code-block" style="font-size:10px;">
+<span class="cm">// Avoid clone() — use copy ctor:</span><br>
+<span class="kw">public</span> Order(Order src){<br>
+&nbsp;&nbsp;<span class="kw">this</span>.id = src.id;<br>
+&nbsp;&nbsp;<span class="cm">// deep copy list:</span><br>
+&nbsp;&nbsp;<span class="kw">this</span>.items=<span class="kw">new</span> ArrayList&lt;&gt;(src.items);<br>
+}
+    </div>
+    <div class="bad" style="margin-top:6px;">Shallow clone of mutable fields causes bugs</div>
+  </div>
+</div>
+
+<!-- SECTION 7: INTERVIEW QUICK-FIRE -->
+<div class="section-title">
+  <div class="section-badge" style="background:#ff4d6d22;color:var(--red);">7</div>
+  <h2 style="color:var(--red);">Interview Quick-Fire Q&amp;A</h2>
+  <div class="line"></div>
+</div>
+<div class="grid-2">
+  <div class="card red" style="padding:12px 16px;">
+    <div class="card-title">Must-Know Answers</div>
+    <div style="margin-top:8px;display:flex;flex-direction:column;gap:8px;">
+      <div class="qa-item"><span class="qa-q">Q: Can abstract class have constructor?</span><br><span class="qa-a">→ Yes! Called via super() in subclass. Cannot be instantiated directly.</span></div>
+      <div class="qa-item"><span class="qa-q">Q: Interface vs abstract class Java 8+?</span><br><span class="qa-a">→ Interface: multiple inheritance, no state. Abstract: single inherit, can hold state. Use interface for CAN-DO, abstract for IS-A with shared code.</span></div>
+      <div class="qa-item"><span class="qa-q">Q: What is covariant return type?</span><br><span class="qa-a">→ Overriding method can return a subtype of parent's return type. E.g., parent returns Animal, child can return Dog.</span></div>
+      <div class="qa-item"><span class="qa-q">Q: Can static method be overridden?</span><br><span class="qa-a">→ No — it's <em>hidden</em>, not overridden. Called based on reference type, not object type. No polymorphism.</span></div>
+      <div class="qa-item"><span class="qa-q">Q: What is marker interface?</span><br><span class="qa-a">→ Interface with no methods (Serializable, Cloneable). Used to mark a class for special JVM/framework behaviour.</span></div>
+      <div class="qa-item"><span class="qa-q">Q: Why is String immutable in Java?</span><br><span class="qa-a">→ Security, thread safety, caching hashCode, String pool reuse. Immutability is enforced via final class + final char[].</span></div>
+    </div>
+  </div>
+  <div class="card" style="padding:12px 16px;">
+    <div class="card-title">Common Traps &amp; Gotchas</div>
+    <div style="margin-top:8px;display:flex;flex-direction:column;gap:8px;">
+      <div class="qa-item"><span class="qa-q">Trap: Calling overridden method from constructor</span><br><span class="qa-a">→ Child method runs before child constructor → NPE on uninitialised fields. Never call overridable methods in constructors.</span></div>
+      <div class="qa-item"><span class="qa-q">Trap: equals() without hashCode()</span><br><span class="qa-a">→ Two equal objects have different hashCodes → HashMap puts both in different buckets → duplicates in HashSet. Always override both.</span></div>
+      <div class="qa-item"><span class="qa-q">Trap: Comparing with == for objects</span><br><span class="qa-a">→ == checks reference equality. new String("a") == new String("a") is false. Always use .equals() for value comparison.</span></div>
+      <div class="qa-item"><span class="qa-q">Trap: Forgetting @Override annotation</span><br><span class="qa-a">→ Typo in method name silently creates a new method instead of overriding. @Override makes compiler catch this.</span></div>
+      <div class="qa-item"><span class="qa-q">Trap: instanceof without null check</span><br><span class="qa-a">→ null instanceof X returns false (safe). But explicit null check before cast is clearer. Use Java 16 pattern matching: if (o instanceof Order ord).</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">Java OOP Cheat Sheet · Interview Ready · Saket © 2026 · Covers: 4 Pillars · Encapsulation · Abstraction · Inheritance · Polymorphism · Object Methods</div>
+</body>
+</html>

@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Java Date & Time API Cheat Sheet</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;500;600;700;800;900&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0d0f14; --surface: #141720; --surface2: #1c2030; --border: #252a3a;
+    --orange: #ff6b2b; --yellow: #f5c518; --blue: #3b8eff; --teal: #00c9a7;
+    --purple: #a78bfa; --red: #ff4d6d; --green: #22c55e;
+    --text: #e8eaf0; --text-muted: #8892a4;
+    --mono: 'JetBrains Mono', monospace; --sans: 'Inter', sans-serif;
+  }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); padding: 24px; min-width: 900px; }
+  .header { text-align: center; margin-bottom: 28px; }
+  .header-eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: 3px; color: var(--orange); text-transform: uppercase; margin-bottom: 8px; }
+  .header h1 { font-size: 44px; font-weight: 900; letter-spacing: -1px; line-height: 1; }
+  .header h1 .accent { color: var(--orange); }
+  .header-sub { margin-top: 8px; font-size: 13px; color: var(--text-muted); font-family: var(--mono); }
+  .header-line { display: flex; align-items: center; gap: 10px; margin-top: 14px; justify-content: center; }
+  .pill { background: var(--orange); color: #fff; font-size: 10px; font-weight: 700; padding: 3px 10px; border-radius: 20px; letter-spacing: 1px; text-transform: uppercase; }
+  .pill.blue { background: var(--blue); } .pill.teal { background: var(--teal); color: #0d0f14; } .pill.purple { background: var(--purple); color: #0d0f14; } .pill.green { background: var(--green); color: #0d0f14; }
+  .section-title { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .section-badge { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; flex-shrink: 0; }
+  .section-title h2 { font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
+  .section-title .line { flex: 1; height: 1px; background: var(--border); }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 18px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; position: relative; overflow: hidden; }
+  .card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--accent, var(--orange)); }
+  .card.blue { --accent: var(--blue); } .card.teal { --accent: var(--teal); } .card.purple { --accent: var(--purple); } .card.yellow { --accent: var(--yellow); } .card.green { --accent: var(--green); } .card.red { --accent: var(--red); }
+  .card-title { font-size: 12px; font-weight: 700; color: var(--accent, var(--orange)); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; }
+  .card-desc { font-size: 11.5px; color: var(--text-muted); line-height: 1.5; }
+  .code-block { background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; font-family: var(--mono); font-size: 10.5px; color: var(--yellow); line-height: 1.6; margin-top: 8px; }
+  .code-block .kw { color: var(--blue); } .code-block .cm { color: var(--text-muted); } .code-block .str { color: var(--green); } .code-block .cls { color: var(--teal); }
+  .compare-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 6px; }
+  .compare-table th { background: var(--surface2); color: var(--text-muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; padding: 5px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+  .compare-table td { padding: 5px 8px; border-bottom: 1px solid var(--border); color: var(--text); font-size: 10.5px; vertical-align: top; }
+  .compare-table tr:last-child td { border-bottom: none; }
+  .hl { background: #ff6b2b22; color: var(--orange); padding: 1px 5px; border-radius: 3px; font-family: var(--mono); font-size: 10px; }
+  .hl.blue { background: #3b8eff22; color: var(--blue); } .hl.teal { background: #00c9a722; color: var(--teal); } .hl.green { background: #22c55e22; color: var(--green); } .hl.red { background: #ff4d6d22; color: var(--red); } .hl.purple { background: #a78bfa22; color: var(--purple); } .hl.yellow { background: #f5c51822; color: var(--yellow); }
+  .good-bad { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+  .good { font-size: 11px; color: var(--green); padding-left: 14px; position: relative; line-height: 1.4; }
+  .good::before { content: '✓'; position: absolute; left: 0; font-weight: 700; }
+  .bad { font-size: 11px; color: var(--red); padding-left: 14px; position: relative; line-height: 1.4; }
+  .bad::before { content: '✗'; position: absolute; left: 0; font-weight: 700; }
+  .qa-item { margin-bottom: 8px; font-size: 11px; }
+  .qa-q { color: var(--yellow); font-weight: 700; }
+  .qa-a { color: var(--text); font-size: 10.5px; margin-top: 2px; padding-left: 12px; }
+  .footer { text-align: center; margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); font-family: var(--mono); font-size: 11px; color: var(--text-muted); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-eyebrow">Java Interview Prep · Senior Engineer</div>
+  <h1><span class="accent">Date</span><span> & Time API</span></h1>
+  <div class="header-sub">java.time · LocalDate · ZonedDateTime · Instant · Period · Duration</div>
+  <div class="header-line">
+    <span class="pill">Java 21</span><span class="pill blue">java.time (JSR-310)</span><span class="pill teal">Immutable & Thread-Safe</span><span class="pill purple">Timezone Handling</span>
+  </div>
+</div>
+
+<!-- SECTION 1: CLASS OVERVIEW -->
+<div class="section-title">
+  <div class="section-badge" style="background:#ff6b2b22;color:var(--orange);">1</div>
+  <h2 style="color:var(--orange);">Core Classes Overview</h2>
+  <div class="line"></div>
+</div>
+<div class="grid-4">
+  <div class="card">
+    <div class="card-title">LocalDate</div>
+    <div class="card-desc">Date only. No time. No timezone. ISO calendar.</div>
+    <div class="code-block" style="font-size:10px;">
+LocalDate.now();<br>
+LocalDate.of(2026, 6, 12);<br>
+LocalDate.parse(<span class="str">"2026-06-12"</span>);<br>
+<span class="cm">// Payment use case:</span><br>
+<span class="cm">// card expiry date, billing date</span>
+    </div>
+  </div>
+  <div class="card blue">
+    <div class="card-title">LocalTime</div>
+    <div class="card-desc">Time only. No date. No timezone. Nanosecond precision.</div>
+    <div class="code-block" style="font-size:10px;">
+LocalTime.now();<br>
+LocalTime.of(14, 30, 0);<br>
+LocalTime.parse(<span class="str">"14:30:00"</span>);<br>
+<span class="cm">// Use case:</span><br>
+<span class="cm">// business hours, cut-off time</span>
+    </div>
+  </div>
+  <div class="card teal">
+    <div class="card-title">LocalDateTime</div>
+    <div class="card-desc">Date + Time. No timezone. For local context only.</div>
+    <div class="code-block" style="font-size:10px;">
+LocalDateTime.now();<br>
+LocalDateTime.of(date, time);<br>
+LocalDateTime.of(2026, 6, 12, 14, 30);<br>
+<span class="cm">// Use case: UI display, reports</span><br>
+<span class="cm">// ⚠ NOT for DB timestamps (use Instant)</span>
+    </div>
+  </div>
+  <div class="card purple">
+    <div class="card-title">ZonedDateTime</div>
+    <div class="card-desc">Date + Time + Timezone. Full context. Use for distributed systems.</div>
+    <div class="code-block" style="font-size:10px;">
+ZonedDateTime.now(<span class="cls">ZoneId</span>.of(<span class="str">"Asia/Kolkata"</span>));<br>
+ZonedDateTime.of(ldt, zoneId);<br>
+<span class="cm">// Payment use case:</span><br>
+<span class="cm">// transaction timestamp with TZ</span><br>
+<span class="cm">// settlement time across regions</span>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 2: CREATING & PARSING -->
+<div class="section-title">
+  <div class="section-badge" style="background:#3b8eff22;color:var(--blue);">2</div>
+  <h2 style="color:var(--blue);">Creating & Parsing</h2>
+  <div class="line"></div>
+</div>
+<div class="grid-3">
+  <div class="card blue">
+    <div class="card-title">Factory Methods</div>
+    <div class="code-block">
+<span class="cm">// now() — current moment</span><br>
+LocalDate.now();<br>
+ZonedDateTime.now();<br>
+Instant.now();<br><br>
+<span class="cm">// of() — specific values</span><br>
+LocalDate.of(2026, Month.JUNE, 12);<br>
+LocalTime.of(10, 30, 0, 0);<br>
+ZonedDateTime.of(2026, 6, 12, 10, 30, 0, 0,<br>
+&nbsp;&nbsp;<span class="cls">ZoneId</span>.of(<span class="str">"UTC"</span>));
+    </div>
+  </div>
+  <div class="card teal">
+    <div class="card-title">Parsing</div>
+    <div class="code-block">
+<span class="cm">// ISO formats (default):</span><br>
+LocalDate.parse(<span class="str">"2026-06-12"</span>);<br>
+LocalDateTime.parse(<span class="str">"2026-06-12T10:30:00"</span>);<br>
+ZonedDateTime.parse(<span class="str">"2026-06-12T10:30:00+05:30[Asia/Kolkata]"</span>);<br><br>
+<span class="cm">// Custom format:</span><br>
+<span class="cls">DateTimeFormatter</span> fmt =<br>
+&nbsp;&nbsp;<span class="cls">DateTimeFormatter</span>.ofPattern(<span class="str">"dd/MM/yyyy HH:mm"</span>);<br>
+LocalDateTime.parse(<span class="str">"12/06/2026 10:30"</span>, fmt);
+    </div>
+  </div>
+  <div class="card yellow">
+    <div class="card-title">Formatter Pattern Reference</div>
+    <table class="compare-table">
+      <tr><th>Symbol</th><th>Meaning</th><th>Example</th></tr>
+      <tr><td><span class="hl yellow">yyyy</span></td><td>Year (4-digit)</td><td>2026</td></tr>
+      <tr><td><span class="hl yellow">MM</span></td><td>Month (2-digit)</td><td>06</td></tr>
+      <tr><td><span class="hl yellow">dd</span></td><td>Day of month</td><td>12</td></tr>
+      <tr><td><span class="hl yellow">HH</span></td><td>Hour (24h)</td><td>14</td></tr>
+      <tr><td><span class="hl yellow">hh</span></td><td>Hour (12h)</td><td>02</td></tr>
+      <tr><td><span class="hl yellow">mm</span></td><td>Minute</td><td>30</td></tr>
+      <tr><td><span class="hl yellow">ss</span></td><td>Second</td><td>45</td></tr>
+      <tr><td><span class="hl yellow">SSS</span></td><td>Millisecond</td><td>123</td></tr>
+      <tr><td><span class="hl yellow">z</span></td><td>Timezone name</td><td>IST</td></tr>
+      <tr><td><span class="hl yellow">Z</span></td><td>TZ offset</td><td>+0530</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- SECTION 3: MANIPULATION -->
+<div class="section-title">
+  <div class="section-badge" style="background:#00c9a722;color:var(--teal);">3</div>
+  <h2 style="color:var(--teal);">Manipulation (all methods return new object — immutable)</h2>
+  <div class="line"></div>
+</div>
+<div class="grid-3">
+  <div class="card teal">
+    <div class="card-title">plus / minus</div>
+    <div class="code-block">
+LocalDate d = LocalDate.now();<br>
+d.plusDays(7);&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm">// next week</span><br>
+d.plusMonths(1);&nbsp;&nbsp;&nbsp;<span class="cm">// next month</span><br>
+d.minusDays(30);&nbsp;&nbsp;&nbsp;<span class="cm">// 30 days ago</span><br>
+d.plus(Period.ofDays(7));<br><br>
+<span class="cm">// Payment cycle: next billing date</span><br>
+billingDate.plusMonths(1).withDayOfMonth(1);
+    </div>
+  </div>
+  <div class="card blue">
+    <div class="card-title">with() — field replacement</div>
+    <div class="code-block">
+<span class="cm">// Replace a specific field:</span><br>
+date.withDayOfMonth(1);&nbsp;&nbsp;&nbsp;<span class="cm">// first of month</span><br>
+date.withMonth(12);&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm">// Dec</span><br>
+date.withYear(2027);<br><br>
+<span class="cm">// Last day of month:</span><br>
+date.withDayOfMonth(<br>
+&nbsp;&nbsp;date.lengthOfMonth());
+    </div>
+  </div>
+  <div class="card purple">
+    <div class="card-title">TemporalAdjusters</div>
+    <div class="code-block" style="font-size:10px;">
+<span class="kw">import static</span> java.time.temporal.TemporalAdjusters.*;<br><br>
+date.with(firstDayOfMonth());<br>
+date.with(lastDayOfMonth());<br>
+date.with(firstDayOfYear());<br>
+date.with(lastDayOfYear());<br>
+date.with(nextOrSame(DayOfWeek.MONDAY));<br>
+date.with(firstInMonth(DayOfWeek.FRIDAY));<br><br>
+<span class="cm">// Next payment Monday:</span><br>
+date.with(next(DayOfWeek.MONDAY));
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 4: PERIOD VS DURATION -->
+<div class="section-title">
+  <div class="section-badge" style="background:#f5c51822;color:var(--yellow);">4</div>
+  <h2 style="color:var(--yellow);">Period vs Duration</h2>
+  <div class="line"></div>
+</div>
+<div class="grid-2">
+  <div class="card yellow">
+    <div class="card-title">Period — date-based</div>
+    <div class="card-desc">Years / months / days. Works with LocalDate. Used for billing cycles, age calculation.</div>
+    <div class="code-block">
+<span class="cm">// Calculate billing period:</span><br>
+<span class="cls">Period</span> p = <span class="cls">Period</span>.between(startDate, endDate);<br>
+p.getYears(); p.getMonths(); p.getDays();<br><br>
+<span class="cm">// Create periods:</span><br>
+<span class="cls">Period</span>.ofMonths(1);  <span class="cm">// 1 month</span><br>
+<span class="cls">Period</span>.ofYears(1);   <span class="cm">// 1 year</span><br>
+<span class="cls">Period</span>.of(1, 2, 3);  <span class="cm">// 1yr 2mo 3d</span><br><br>
+<span class="cm">// Age from birthdate:</span><br>
+<span class="cls">Period</span>.between(birthDate, LocalDate.now()).getYears();
+    </div>
+  </div>
+  <div class="card blue">
+    <div class="card-title">Duration — time-based</div>
+    <div class="card-desc">Hours / minutes / seconds / nanos. Works with Instant/LocalTime. Used for latency, timeouts.</div>
+    <div class="code-block">
+<span class="cm">// Measure latency:</span><br>
+<span class="cls">Instant</span> start = <span class="cls">Instant</span>.now();<br>
+doWork();<br>
+<span class="cls">Duration</span> d = <span class="cls">Duration</span>.between(start, <span class="cls">Instant</span>.now());<br>
+d.toMillis(); d.toSeconds(); d.toMinutes();<br><br>
+<span class="cm">// Create durations:</span><br>
+<span class="cls">Duration</span>.ofSeconds(30);<br>
+<span class="cls">Duration</span>.ofHours(24);<br>
+<span class="cls">Duration</span>.ofMillis(500);<br><br>
+<span class="cm">// Payment timeout check:</span><br>
+d.compareTo(<span class="cls">Duration</span>.ofSeconds(5)) &gt; 0
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 5: TIMEZONE -->
+<div class="section-title">
+  <div class="section-badge" style="background:#a78bfa22;color:var(--purple);">5</div>
+  <h2 style="color:var(--purple);">Timezone Handling</h2>
+  <div class="line"></div>
+</div>
+<div class="grid-3">
+  <div class="card purple">
+    <div class="card-title">ZoneId vs ZoneOffset</div>
+    <div class="code-block" style="font-size:10px;">
+<span class="cm">// ZoneId: named zone (DST-aware)</span><br>
+<span class="cls">ZoneId</span>.of(<span class="str">"Asia/Kolkata"</span>);<br>
+<span class="cls">ZoneId</span>.of(<span class="str">"America/New_York"</span>);<br>
+<span class="cls">ZoneId</span>.of(<span class="str">"UTC"</span>);<br><br>
+<span class="cm">// ZoneOffset: fixed offset (no DST)</span><br>
+<span class="cls">ZoneOffset</span>.of(<span class="str">"+05:30"</span>);<br>
+<span class="cls">ZoneOffset</span>.UTC;<br><br>
+<span class="cm">// Prefer ZoneId — handles DST transitions</span>
+    </div>
+  </div>
+  <div class="card blue">
+    <div class="card-title">Converting Between Timezones</div>
+    <div class="code-block" style="font-size:10px;">
+<span class="cm">// LocalDateTime → ZonedDateTime:</span><br>
+<span class="cls">ZonedDateTime</span> ist = ldt.atZone(<span class="cls">ZoneId</span>.of(<span class="str">"Asia/Kolkata"</span>));<br><br>
+<span class="cm">// Convert IST → UTC (same instant):</span><br>
+<span class="cls">ZonedDateTime</span> utc = ist.withZoneSameInstant(<br>
+&nbsp;&nbsp;<span class="cls">ZoneId</span>.of(<span class="str">"UTC"</span>));<br><br>
+<span class="cm">// ⚠ withZoneSameInstant vs withZoneSameLocal:</span><br>
+<span class="cm">// SameInstant: adjusts clock (same point in time)</span><br>
+<span class="cm">// SameLocal: keeps wall-clock, changes offset</span>
+    </div>
+  </div>
+  <div class="card teal">
+    <div class="card-title">IST to UTC for DB Storage</div>
+    <div class="code-block" style="font-size:10px;">
+<span class="cm">// Correct pattern for payment timestamps:</span><br>
+<span class="cm">// 1. Capture with timezone:</span><br>
+<span class="cls">ZonedDateTime</span> txnTime =<br>
+&nbsp;&nbsp;<span class="cls">ZonedDateTime</span>.now(<span class="cls">ZoneId</span>.of(<span class="str">"Asia/Kolkata"</span>));<br><br>
+<span class="cm">// 2. Convert to Instant for DB:</span><br>
+<span class="cls">Instant</span> forDb = txnTime.toInstant();<br>
+<span class="cm">// Store as TIMESTAMP WITH TIME ZONE (UTC)</span><br><br>
+<span class="cm">// 3. Read back and convert to local:</span><br>
+<span class="cls">ZonedDateTime</span> display = forDb.atZone(<br>
+&nbsp;&nbsp;<span class="cls">ZoneId</span>.of(<span class="str">"Asia/Kolkata"</span>));
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 6: INSTANT -->
+<div class="section-title">
+  <div class="section-badge" style="background:#22c55e22;color:var(--green);">6</div>
+  <h2 style="color:var(--green);">Instant — Machine Time</h2>
+  <div class="line"></div>
+</div>
+<div class="grid-2">
+  <div class="card green">
+    <div class="card-title">Instant Basics</div>
+    <div class="card-desc">Epoch-based. UTC always. No timezone concept. Best for storing timestamps in databases.</div>
+    <div class="code-block">
+<span class="cls">Instant</span> now = <span class="cls">Instant</span>.now();<br>
+<span class="kw">long</span> epochMs = now.toEpochMilli();<br>
+<span class="cls">Instant</span> from = <span class="cls">Instant</span>.ofEpochMilli(epochMs);<br>
+<span class="cls">Instant</span>.parse(<span class="str">"2026-06-12T10:30:00Z"</span>);<br><br>
+<span class="cm">// Compare:</span><br>
+instant1.isBefore(instant2);<br>
+instant1.isAfter(instant2);
+    </div>
+  </div>
+  <div class="card blue">
+    <div class="card-title">Instant Conversions</div>
+    <div class="code-block">
+<span class="cm">// Instant → ZonedDateTime:</span><br>
+<span class="cls">ZonedDateTime</span> zdt =<br>
+&nbsp;&nbsp;instant.atZone(<span class="cls">ZoneId</span>.of(<span class="str">"Asia/Kolkata"</span>));<br><br>
+<span class="cm">// Instant → LocalDateTime (avoid TZ loss):</span><br>
+<span class="cls">LocalDateTime</span> ldt =<br>
+&nbsp;&nbsp;<span class="cls">LocalDateTime</span>.ofInstant(instant, <span class="cls">ZoneId</span>.of(<span class="str">"UTC"</span>));<br><br>
+<span class="cm">// ZonedDateTime → Instant:</span><br>
+<span class="cls">Instant</span> i = zdt.toInstant();<br><br>
+<span class="cm">// java.util.Date → Instant (legacy interop):</span><br>
+<span class="cls">Instant</span> i2 = legacyDate.toInstant();
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 7: LEGACY INTEROP -->
+<div class="section-title">
+  <div class="section-badge" style="background:#ff4d6d22;color:var(--red);">7</div>
+  <h2 style="color:var(--red);">Legacy Interop & Why Old API Was Broken</h2>
+  <div class="line"></div>
+</div>
+<div class="grid-2">
+  <div class="card red">
+    <div class="card-title">Why java.util.Date Was Broken</div>
+    <div class="good-bad">
+      <div class="bad">Mutable — shared reference causes bugs</div>
+      <div class="bad">Not thread-safe</div>
+      <div class="bad">Month is 0-indexed (January = 0!)</div>
+      <div class="bad">Date doesn't represent a date — includes time</div>
+      <div class="bad">SimpleDateFormat is not thread-safe</div>
+      <div class="bad">No timezone API — everything in default TZ</div>
+    </div>
+    <div class="code-block" style="margin-top:8px;font-size:10px;">
+<span class="cm">// Old: month is 0-indexed (BUG MAGNET)</span><br>
+<span class="kw">new</span> Date(126, 5, 12) <span class="cm">// year=2026, month=JUNE (5!)</span><br><br>
+<span class="cm">// New: month is 1-indexed (sane)</span><br>
+LocalDate.of(2026, 6, 12) <span class="cm">// June = 6</span>
+    </div>
+  </div>
+  <div class="card teal">
+    <div class="card-title">Conversion Bridge Methods</div>
+    <div class="code-block">
+<span class="cm">// java.util.Date ↔ Instant</span><br>
+<span class="cls">Instant</span> i = legacyDate.toInstant();<br>
+Date d = Date.from(instant);<br><br>
+<span class="cm">// Calendar ↔ ZonedDateTime</span><br>
+<span class="cls">ZonedDateTime</span> zdt = calendar.toInstant()<br>
+&nbsp;&nbsp;.atZone(calendar.getTimeZone().toZoneId());<br><br>
+<span class="cm">// java.sql.Date ↔ LocalDate</span><br>
+<span class="cls">LocalDate</span> ld = sqlDate.toLocalDate();<br>
+java.sql.<span class="cls">Date</span> sd = java.sql.Date.valueOf(localDate);<br><br>
+<span class="cm">// java.sql.Timestamp ↔ Instant</span><br>
+<span class="cls">Instant</span> i2 = sqlTimestamp.toInstant();<br>
+java.sql.<span class="cls">Timestamp</span> ts = Timestamp.from(instant);
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 8: INTERVIEW QUICK-FIRE -->
+<div class="section-title">
+  <div class="section-badge" style="background:#f5c51822;color:var(--yellow);">8</div>
+  <h2 style="color:var(--yellow);">Interview Quick-Fire Q&amp;A</h2>
+  <div class="line"></div>
+</div>
+<div class="grid-2">
+  <div class="card yellow" style="padding:12px 16px;">
+    <div class="card-title">Must-Know Answers</div>
+    <div style="margin-top:8px;display:flex;flex-direction:column;gap:7px;">
+      <div class="qa-item"><span class="qa-q">Q: LocalDateTime vs ZonedDateTime — when?</span><br><span class="qa-a">→ LocalDateTime: UI display, reports, no TZ needed. ZonedDateTime: any cross-timezone business logic (payment timestamps, scheduling). Store in DB as Instant (UTC).</span></div>
+      <div class="qa-item"><span class="qa-q">Q: Why is Date deprecated?</span><br><span class="qa-a">→ Mutable, not thread-safe, 0-indexed months, doesn't represent a date (has time), no timezone support, Calendar is complex. java.time (JSR-310, Joda-Time inspired) fixes all of these.</span></div>
+      <div class="qa-item"><span class="qa-q">Q: Is DateTimeFormatter thread-safe?</span><br><span class="qa-a">→ YES — DateTimeFormatter is immutable and thread-safe. SimpleDateFormat is NOT thread-safe — never share it as a static field without synchronization or ThreadLocal.</span></div>
+      <div class="qa-item"><span class="qa-q">Q: What is epoch?</span><br><span class="qa-a">→ Unix epoch = 1970-01-01T00:00:00Z. All timestamps are milliseconds/seconds since epoch. Instant.toEpochMilli() returns millis since epoch. Used universally for DB storage.</span></div>
+      <div class="qa-item"><span class="qa-q">Q: Period vs Duration?</span><br><span class="qa-a">→ Period: date-based (years/months/days), use with LocalDate. Duration: time-based (hours/seconds/nanos), use with Instant/LocalTime. Period.between(date1, date2) for billing cycles.</span></div>
+    </div>
+  </div>
+  <div class="card" style="padding:12px 16px;">
+    <div class="card-title">Coding Snippets</div>
+    <div style="margin-top:8px;display:flex;flex-direction:column;gap:8px;">
+      <div class="qa-item"><span class="qa-q">All Mondays in June 2026:</span><br>
+      <div class="code-block" style="font-size:10px;margin-top:4px;">
+LocalDate start = LocalDate.of(2026, 6, 1);<br>
+start.datesUntil(start.plusMonths(1))<br>
+&nbsp;&nbsp;.filter(d -&gt; d.getDayOfWeek() == DayOfWeek.MONDAY)<br>
+&nbsp;&nbsp;.collect(toList());
+      </div></div>
+      <div class="qa-item"><span class="qa-q">Days until payment due:</span><br>
+      <div class="code-block" style="font-size:10px;margin-top:4px;">
+<span class="kw">long</span> days = ChronoUnit.DAYS.between(<br>
+&nbsp;&nbsp;LocalDate.now(), dueDate);
+      </div></div>
+      <div class="qa-item"><span class="qa-q">Check if date in range:</span><br>
+      <div class="code-block" style="font-size:10px;margin-top:4px;">
+!date.isBefore(startDate) &amp;&amp; !date.isAfter(endDate)
+      </div></div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">Java Date & Time API Cheat Sheet · Interview Ready · Saket © 2026 · Covers: LocalDate · ZonedDateTime · Instant · Period · Duration · Timezone · Legacy Interop</div>
+</body>
+</html>

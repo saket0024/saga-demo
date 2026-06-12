@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Java Collections Framework Cheat Sheet</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;500;600;700;800;900&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0d0f14; --surface: #141720; --surface2: #1c2030; --border: #252a3a;
+    --orange: #ff6b2b; --yellow: #f5c518; --blue: #3b8eff; --teal: #00c9a7;
+    --purple: #a78bfa; --red: #ff4d6d; --green: #22c55e;
+    --text: #e8eaf0; --text-muted: #8892a4;
+    --mono: 'JetBrains Mono', monospace; --sans: 'Inter', sans-serif;
+  }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); padding: 24px; min-width: 900px; }
+  .header { text-align: center; margin-bottom: 28px; }
+  .header-eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: 3px; color: var(--orange); text-transform: uppercase; margin-bottom: 8px; }
+  .header h1 { font-size: 44px; font-weight: 900; letter-spacing: -1px; line-height: 1; }
+  .header h1 .accent { color: var(--orange); }
+  .header-sub { margin-top: 8px; font-size: 13px; color: var(--text-muted); font-family: var(--mono); }
+  .header-line { display: flex; align-items: center; gap: 10px; margin-top: 14px; justify-content: center; }
+  .pill { background: var(--orange); color: #fff; font-size: 10px; font-weight: 700; padding: 3px 10px; border-radius: 20px; letter-spacing: 1px; text-transform: uppercase; }
+  .pill.blue { background: var(--blue); } .pill.teal { background: var(--teal); color: #0d0f14; } .pill.purple { background: var(--purple); color: #0d0f14; } .pill.green { background: var(--green); color: #0d0f14; }
+  .section-title { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .section-badge { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; flex-shrink: 0; }
+  .section-title h2 { font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
+  .section-title .line { flex: 1; height: 1px; background: var(--border); }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 18px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; position: relative; overflow: hidden; }
+  .card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--accent, var(--orange)); }
+  .card.blue { --accent: var(--blue); } .card.teal { --accent: var(--teal); } .card.purple { --accent: var(--purple); } .card.yellow { --accent: var(--yellow); } .card.green { --accent: var(--green); } .card.red { --accent: var(--red); }
+  .card-title { font-size: 12px; font-weight: 700; color: var(--accent, var(--orange)); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; }
+  .card-desc { font-size: 11.5px; color: var(--text-muted); line-height: 1.5; }
+  .code-block { background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; font-family: var(--mono); font-size: 10.5px; color: var(--yellow); line-height: 1.6; margin-top: 8px; }
+  .code-block .kw { color: var(--blue); } .code-block .cm { color: var(--text-muted); } .code-block .str { color: var(--green); } .code-block .cls { color: var(--teal); }
+  .compare-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 6px; }
+  .compare-table th { background: var(--surface2); color: var(--text-muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; padding: 5px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+  .compare-table td { padding: 5px 8px; border-bottom: 1px solid var(--border); color: var(--text); font-size: 10.5px; vertical-align: top; text-align: center; }
+  .compare-table td:first-child { text-align: left; }
+  .compare-table tr:last-child td { border-bottom: none; }
+  .hl { background: #ff6b2b22; color: var(--orange); padding: 1px 5px; border-radius: 3px; font-family: var(--mono); font-size: 10px; }
+  .hl.blue { background: #3b8eff22; color: var(--blue); } .hl.teal { background: #00c9a722; color: var(--teal); } .hl.green { background: #22c55e22; color: var(--green); } .hl.red { background: #ff4d6d22; color: var(--red); } .hl.purple { background: #a78bfa22; color: var(--purple); } .hl.yellow { background: #f5c51822; color: var(--yellow); }
+  .o1 { color: var(--green); font-family: var(--mono); font-size: 10px; font-weight: 700; }
+  .ologn { color: var(--yellow); font-family: var(--mono); font-size: 10px; font-weight: 700; }
+  .on { color: var(--red); font-family: var(--mono); font-size: 10px; font-weight: 700; }
+  .good-bad { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+  .good { font-size: 11px; color: var(--green); padding-left: 14px; position: relative; line-height: 1.4; }
+  .good::before { content: '✓'; position: absolute; left: 0; font-weight: 700; }
+  .bad { font-size: 11px; color: var(--red); padding-left: 14px; position: relative; line-height: 1.4; }
+  .bad::before { content: '✗'; position: absolute; left: 0; font-weight: 700; }
+  .qa-item { margin-bottom: 8px; font-size: 11px; }
+  .qa-q { color: var(--yellow); font-weight: 700; }
+  .qa-a { color: var(--text); font-size: 10.5px; margin-top: 2px; padding-left: 12px; }
+  .footer { text-align: center; margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); font-family: var(--mono); font-size: 11px; color: var(--text-muted); }
+  .full-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 18px; position: relative; overflow: hidden; }
+  .full-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--orange); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-eyebrow">Java Interview Prep · Senior Engineer</div>
+  <h1><span class="accent">Collections</span><span> Framework</span></h1>
+  <div class="header-sub">List · Set · Map · Queue · Deque · Complexity · Internals</div>
+  <div class="header-line">
+    <span class="pill">Java 21</span><span class="pill blue">HashMap Internals</span><span class="pill teal">O() Complexity</span><span class="pill purple">Fail-Fast vs Fail-Safe</span>
+  </div>
+</div>
+
+<!-- SECTION 1: HIERARCHY MAP -->
+<div class="section-title">
+  <div class="section-badge" style="background:#ff6b2b22;color:var(--orange);">1</div>
+  <h2 style="color:var(--orange);">Collections Hierarchy</h2>
+  <div class="line"></div>
+</div>
+<div class="full-card">
+  <div class="card-title">Interface Tree</div>
+  <div class="code-block" style="font-size:11px;line-height:1.9;">
+<span class="cls">Iterable</span><br>
+&nbsp;&nbsp;└── <span class="cls">Collection</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├── <span class="cls">List</span> ──── ArrayList · LinkedList · Vector (legacy) · Stack (legacy)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├── <span class="cls">Set</span> ───── HashSet · LinkedHashSet · TreeSet · EnumSet<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└── <span class="cls">Queue</span> ─── PriorityQueue · ArrayDeque<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└── <span class="cls">Deque</span> ─── ArrayDeque · LinkedList<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└── <span class="cls">BlockingQueue</span> ─── ArrayBlockingQueue · LinkedBlockingQueue<br><br>
+<span class="kw">Map</span> (<span class="cm">separate hierarchy — NOT a Collection</span>)<br>
+&nbsp;&nbsp;└── <span class="cls">Map</span> ───── HashMap · LinkedHashMap · TreeMap · Hashtable (legacy)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└── <span class="cls">SortedMap</span> → <span class="cls">NavigableMap</span> → TreeMap<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└── <span class="cls">ConcurrentMap</span> → ConcurrentHashMap
+  </div>
+</div>
+
+<!-- SECTION 2: LIST IMPLEMENTATIONS -->
+<div class="section-title">
+  <div class="section-badge" style="background:#3b8eff22;color:var(--blue);">2</div>
+  <h2 style="color:var(--blue);">List Implementations</h2>
+  <div class="line"></div>
+</div>
+<div class="grid-3">
+  <div class="card blue">
+    <div class="card-title">ArrayList</div>
+    <div class="card-desc">Dynamic array. Initial capacity: <span style="color:var(--blue);">10</span>. Grows to <span style="color:var(--blue);">1.5×</span> when full.</div>
+    <div class="code-block">
+<span class="cls">List</span>&lt;String&gt; list = <span class="kw">new</span> <span class="cls">ArrayList</span>&lt;&gt;(16);<br>
+list.add(<span class="str">"a"</span>); list.get(0); list.remove(0);
+    </div>
+    <table class="compare-table" style="margin-top:8px;">
+      <tr><th>Op</th><th>Complexity</th></tr>
+      <tr><td>get(i)</td><td><span class="o1">O(1)</span></td></tr>
+      <tr><td>add(end)</td><td><span class="o1">O(1)*</span></td></tr>
+      <tr><td>add(mid)</td><td><span class="on">O(n)</span></td></tr>
+      <tr><td>contains</td><td><span class="on">O(n)</span></td></tr>
+    </table>
+  </div>
+  <div class="card teal">
+    <div class="card-title">LinkedList</div>
+    <div class="card-desc">Doubly-linked nodes. Also implements <span style="color:var(--teal);">Deque</span>. No index — O(n) random access.</div>
+    <div class="code-block">
+<span class="cls">LinkedList</span>&lt;String&gt; ll = <span class="kw">new</span> <span class="cls">LinkedList</span>&lt;&gt;();<br>
+ll.addFirst(<span class="str">"head"</span>); ll.addLast(<span class="str">"tail"</span>);<br>
+ll.removeFirst(); ll.peekLast();
+    </div>
+    <table class="compare-table" style="margin-top:8px;">
+      <tr><th>Op</th><th>Complexity</th></tr>
+      <tr><td>get(i)</td><td><span class="on">O(n)</span></td></tr>
+      <tr><td>add/remove ends</td><td><span class="o1">O(1)</span></td></tr>
+      <tr><td>add/remove mid</td><td><span class="o1">O(1)*</span></td></tr>
+      <tr><td>contains</td><td><span class="on">O(n)</span></td></tr>
+    </table>
+  </div>
+  <div class="card red">
+    <div class="card-title">Vector / Stack (Legacy)</div>
+    <div class="card-desc">Vector: synchronized ArrayList. Stack extends Vector. Both <span style="color:var(--red);">avoid in new code</span>.</div>
+    <div class="good-bad">
+      <div class="bad">Vector: every method synchronized → slow</div>
+      <div class="bad">Stack: no Deque interface, push/pop via Stack only</div>
+      <div class="good">Use ArrayList + Collections.synchronizedList() or CopyOnWriteArrayList instead</div>
+      <div class="good">Use ArrayDeque instead of Stack</div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 3: SET IMPLEMENTATIONS -->
+<div class="section-title">
+  <div class="section-badge" style="background:#00c9a722;color:var(--teal);">3</div>
+  <h2 style="color:var(--teal);">Set Implementations</h2>
+  <div class="line"></div>
+</div>
+<div class="grid-3">
+  <div class="card teal">
+    <div class="card-title">HashSet</div>
+    <div class="card-desc">Backed by <span style="color:var(--teal);">HashMap</span> internally. No ordering guarantee. Null element allowed (one).</div>
+    <div class="code-block">
+<span class="cls">Set</span>&lt;String&gt; s = <span class="kw">new</span> <span class="cls">HashSet</span>&lt;&gt;();<br>
+s.add(<span class="str">"x"</span>); s.contains(<span class="str">"x"</span>); <span class="cm">// O(1)</span>
+    </div>
+    <table class="compare-table" style="margin-top:8px;">
+      <tr><th>Property</th><th>Value</th></tr>
+      <tr><td>Order</td><td>None</td></tr>
+      <tr><td>Null</td><td>✓ 1 allowed</td></tr>
+      <tr><td>add/contains/remove</td><td><span class="o1">O(1)</span></td></tr>
+    </table>
+  </div>
+  <div class="card blue">
+    <div class="card-title">LinkedHashSet</div>
+    <div class="card-desc">HashSet + doubly-linked list. Maintains <span style="color:var(--blue);">insertion order</span>. Slightly more memory.</div>
+    <div class="code-block">
+<span class="cls">Set</span>&lt;String&gt; s = <span class="kw">new</span> <span class="cls">LinkedHashSet</span>&lt;&gt;();<br>
+s.add(<span class="str">"c"</span>); s.add(<span class="str">"a"</span>); s.add(<span class="str">"b"</span>);<br>
+<span class="cm">// iteration: c, a, b (insertion order)</span>
+    </div>
+    <div style="margin-top:6px;font-size:10.5px;color:var(--text-muted);">Use when: need unique + insertion order (e.g., dedup while preserving sequence)</div>
+  </div>
+  <div class="card purple">
+    <div class="card-title">TreeSet</div>
+    <div class="card-desc">Red-Black tree. Elements <span style="color:var(--purple);">sorted</span> (natural or Comparator). No null. NavigableSet methods.</div>
+    <div class="code-block">
+<span class="cls">TreeSet</span>&lt;Integer&gt; ts = <span class="kw">new</span> <span class="cls">TreeSet</span>&lt;&gt;();<br>
+ts.add(3); ts.add(1); ts.add(2);<br>
+ts.first(); ts.last(); <span class="cm">// 1, 3</span><br>
+ts.headSet(2); <span class="cm">// [1]</span><br>
+ts.subSet(1, 3); <span class="cm">// [1,2]</span>
+    </div>
+    <div style="margin-top:6px;font-size:10.5px;color:var(--text-muted);">All ops: <span class="ologn">O(log n)</span>. Requires Comparable or Comparator.</div>
+  </div>
+</div>
+
+<!-- SECTION 4: MAP IMPLEMENTATIONS -->
+<div class="section-title">
+  <div class="section-badge" style="background:#f5c51822;color:var(--yellow);">4</div>
+  <h2 style="color:var(--yellow);">Map Implementations</h2>
+  <div class="line"></div>
+</div>
+<div class="grid-4">
+  <div class="card yellow">
+    <div class="card-title">HashMap</div>
+    <div class="card-desc">Array of buckets. hashCode → index. Load factor <span style="color:var(--yellow);">0.75</span>. Treeify at 8 nodes. Java 8.</div>
+    <div class="code-block" style="font-size:10px;">
+<span class="cls">Map</span>&lt;K,V&gt; map = <span class="kw">new</span> <span class="cls">HashMap</span>&lt;&gt;(16);<br>
+map.put(k, v); map.get(k); <span class="cm">// O(1)</span><br>
+<span class="cm">// Null key: ✓ one allowed</span><br>
+<span class="cm">// Null values: ✓ multiple</span>
+    </div>
+  </div>
+  <div class="card blue">
+    <div class="card-title">LinkedHashMap</div>
+    <div class="card-desc">HashMap + doubly-linked list. Insertion or access order. Great for <span style="color:var(--blue);">LRU cache</span>.</div>
+    <div class="code-block" style="font-size:10px;">
+<span class="kw">new</span> <span class="cls">LinkedHashMap</span>&lt;&gt;(16, 0.75f, <span class="kw">true</span>)<br>
+<span class="cm">// true = access order (LRU!)</span><br>
+@Override<br>
+<span class="kw">protected boolean</span> removeEldestEntry(<br>
+&nbsp;&nbsp;Map.Entry e){<span class="kw">return</span> size()>MAX;}<br>
+<span class="cm">// Override to make auto-evicting LRU</span>
+    </div>
+  </div>
+  <div class="card teal">
+    <div class="card-title">TreeMap</div>
+    <div class="card-desc">Red-Black tree. <span style="color:var(--teal);">Sorted by key</span>. All ops O(log n). NavigableMap: floorKey, ceilingKey, subMap.</div>
+    <div class="code-block" style="font-size:10px;">
+<span class="cls">TreeMap</span>&lt;String, Integer&gt; tm = <span class="kw">new</span> <span class="cls">TreeMap</span>&lt;&gt;();<br>
+tm.put(<span class="str">"b"</span>, 2); tm.put(<span class="str">"a"</span>, 1);<br>
+tm.firstKey(); <span class="cm">// "a"</span><br>
+tm.subMap(<span class="str">"a"</span>,<span class="str">"c"</span>);<br>
+<span class="cm">// Null keys: ✗ not allowed</span>
+    </div>
+  </div>
+  <div class="card red">
+    <div class="card-title">Hashtable (Legacy)</div>
+    <div class="card-desc">Like HashMap but <span style="color:var(--red);">synchronized</span> on every method. Null keys/values: NOT allowed. Avoid.</div>
+    <div class="good-bad" style="margin-top:8px;">
+      <div class="bad">Synchronized every method — slow</div>
+      <div class="bad">Does not allow null key or value</div>
+      <div class="good">Use ConcurrentHashMap for thread safety</div>
+      <div class="good">Use HashMap for single-thread</div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 5: HASHMAP INTERNALS -->
+<div class="section-title">
+  <div class="section-badge" style="background:#a78bfa22;color:var(--purple);">5</div>
+  <h2 style="color:var(--purple);">HashMap Internals</h2>
+  <div class="line"></div>
+</div>
+<div class="grid-2">
+  <div class="card purple">
+    <div class="card-title">How put() Works</div>
+    <div class="code-block">
+<span class="cm">// Step 1: Compute hash</span><br>
+<span class="kw">int</span> h = key.hashCode();<br>
+<span class="kw">int</span> hash = h ^ (h >>> 16); <span class="cm">// spread bits</span><br><br>
+<span class="cm">// Step 2: Find bucket index</span><br>
+<span class="kw">int</span> index = hash &amp; (capacity - 1);<br><br>
+<span class="cm">// Step 3: Handle collision</span><br>
+<span class="cm">// Java ≤ 7: linked list in bucket</span><br>
+<span class="cm">// Java 8+: LinkedList → TreeNode when</span><br>
+<span class="cm">// bucket size ≥ 8 (TREEIFY_THRESHOLD)</span><br>
+<span class="cm">// Back to LinkedList when size ≤ 6</span><br><br>
+<span class="cm">// Step 4: Check load factor</span><br>
+<span class="cm">// If size > capacity * 0.75 → resize(2x)</span>
+    </div>
+  </div>
+  <div class="card blue">
+    <div class="card-title">Java 8 Optimisations</div>
+    <table class="compare-table">
+      <tr><th>Property</th><th>Value</th><th>Why</th></tr>
+      <tr><td>Initial capacity</td><td><span class="hl blue">16</span></td><td>Power of 2 for fast modulo</td></tr>
+      <tr><td>Load factor</td><td><span class="hl blue">0.75</span></td><td>Balance memory vs time</td></tr>
+      <tr><td>Resize at</td><td><span class="hl blue">12 entries</span></td><td>16 * 0.75 = 12</td></tr>
+      <tr><td>Treeify threshold</td><td><span class="hl yellow">8 nodes</span></td><td>Bucket → Red-Black tree</td></tr>
+      <tr><td>Untreeify threshold</td><td><span class="hl green">6 nodes</span></td><td>Tree → Linked list</td></tr>
+      <tr><td>Min treeify capacity</td><td><span class="hl purple">64</span></td><td>Don't treeify small maps</td></tr>
+    </table>
+    <div style="margin-top:8px;font-size:10.5px;color:var(--text-muted);">⚠ Always override <span class="hl">equals()</span> AND <span class="hl">hashCode()</span> for keys. If only equals → different buckets for equal keys!</div>
+  </div>
+</div>
+
+<!-- SECTION 6: QUEUE & DEQUE -->
+<div class="section-title">
+  <div class="section-badge" style="background:#22c55e22;color:var(--green);">6</div>
+  <h2 style="color:var(--green);">Queue & Deque</h2>
+  <div class="line"></div>
+</div>
+<div class="grid-4">
+  <div class="card green">
+    <div class="card-title">ArrayDeque</div>
+    <div class="card-desc">Resizable array. Use as <span style="color:var(--green);">Stack or Queue</span>. Faster than Stack and LinkedList for both uses.</div>
+    <div class="code-block" style="font-size:10px;">
+<span class="cls">Deque</span>&lt;Task&gt; d = <span class="kw">new</span> <span class="cls">ArrayDeque</span>&lt;&gt;();<br>
+d.push(t); d.pop(); <span class="cm">// stack ops</span><br>
+d.offer(t); d.poll(); <span class="cm">// queue ops</span><br>
+<span class="cm">// Null NOT allowed</span>
+    </div>
+  </div>
+  <div class="card blue">
+    <div class="card-title">PriorityQueue</div>
+    <div class="card-desc">Min-heap by default. <span style="color:var(--blue);">Natural ordering</span> or custom Comparator. O(log n) offer/poll.</div>
+    <div class="code-block" style="font-size:10px;">
+<span class="cm">// Max-heap:</span><br>
+<span class="cls">PriorityQueue</span>&lt;Integer&gt; pq =<br>
+&nbsp;&nbsp;<span class="kw">new</span> <span class="cls">PriorityQueue</span>&lt;&gt;(<span class="cls">Comparator</span>.reverseOrder());<br>
+pq.offer(5); pq.poll(); <span class="cm">// highest first</span><br>
+pq.peek(); <span class="cm">// O(1) — peek only</span>
+    </div>
+  </div>
+  <div class="card teal">
+    <div class="card-title">ArrayBlockingQueue</div>
+    <div class="card-desc">Bounded blocking queue. put() blocks if full. take() blocks if empty. Fixed capacity at creation.</div>
+    <div class="code-block" style="font-size:10px;">
+<span class="cls">BlockingQueue</span>&lt;String&gt; q =<br>
+&nbsp;&nbsp;<span class="kw">new</span> <span class="cls">ArrayBlockingQueue</span>&lt;&gt;(100);<br>
+q.put(item); <span class="cm">// blocks if full</span><br>
+q.take(); <span class="cm">// blocks if empty</span><br>
+q.offer(item, 2, SECONDS); <span class="cm">// timeout</span>
+    </div>
+  </div>
+  <div class="card purple">
+    <div class="card-title">LinkedBlockingQueue</div>
+    <div class="card-desc">Optionally bounded. Separate locks for put and take → higher throughput than ArrayBlockingQueue.</div>
+    <div class="code-block" style="font-size:10px;">
+<span class="cm">// Unbounded (dangerous in prod!):</span><br>
+<span class="kw">new</span> <span class="cls">LinkedBlockingQueue</span>&lt;&gt;();<br>
+<span class="cm">// Bounded (safe):</span><br>
+<span class="kw">new</span> <span class="cls">LinkedBlockingQueue</span>&lt;&gt;(1000);<br>
+<span class="cm">// put/take separated → 2 lock contention</span>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 7: COMPLEXITY TABLE -->
+<div class="section-title">
+  <div class="section-badge" style="background:#ff6b2b22;color:var(--orange);">7</div>
+  <h2 style="color:var(--orange);">Big-O Complexity Reference</h2>
+  <div class="line"></div>
+</div>
+<div class="full-card">
+  <div class="card-title">Time Complexity Cheat Table</div>
+  <table class="compare-table" style="margin-top:10px;">
+    <tr><th>Operation</th><th>ArrayList</th><th>LinkedList</th><th>HashSet</th><th>TreeSet</th><th>HashMap</th><th>TreeMap</th></tr>
+    <tr><td>get(i) / get(key)</td><td><span class="o1">O(1)</span></td><td><span class="on">O(n)</span></td><td>—</td><td>—</td><td><span class="o1">O(1)</span></td><td><span class="ologn">O(log n)</span></td></tr>
+    <tr><td>add / put</td><td><span class="o1">O(1)*</span></td><td><span class="o1">O(1)</span></td><td><span class="o1">O(1)</span></td><td><span class="ologn">O(log n)</span></td><td><span class="o1">O(1)</span></td><td><span class="ologn">O(log n)</span></td></tr>
+    <tr><td>remove</td><td><span class="on">O(n)</span></td><td><span class="o1">O(1)</span></td><td><span class="o1">O(1)</span></td><td><span class="ologn">O(log n)</span></td><td><span class="o1">O(1)</span></td><td><span class="ologn">O(log n)</span></td></tr>
+    <tr><td>contains / containsKey</td><td><span class="on">O(n)</span></td><td><span class="on">O(n)</span></td><td><span class="o1">O(1)</span></td><td><span class="ologn">O(log n)</span></td><td><span class="o1">O(1)</span></td><td><span class="ologn">O(log n)</span></td></tr>
+    <tr><td>iteration</td><td><span class="on">O(n)</span></td><td><span class="on">O(n)</span></td><td><span class="on">O(n)</span></td><td><span class="on">O(n)</span></td><td><span class="on">O(n)</span></td><td><span class="on">O(n)</span></td></tr>
+  </table>
+  <div style="margin-top:10px;font-size:11px;color:var(--text-muted);">
+    <span class="o1">O(1)</span> = constant &nbsp;·&nbsp; <span class="ologn">O(log n)</span> = logarithmic &nbsp;·&nbsp; <span class="on">O(n)</span> = linear &nbsp;·&nbsp; * amortised (resize cost spread out)
+  </div>
+</div>
+
+<!-- SECTION 8: INTERVIEW QUICK-FIRE -->
+<div class="section-title">
+  <div class="section-badge" style="background:#ff4d6d22;color:var(--red);">8</div>
+  <h2 style="color:var(--red);">Interview Quick-Fire Q&amp;A</h2>
+  <div class="line"></div>
+</div>
+<div class="grid-2">
+  <div class="card red" style="padding:12px 16px;">
+    <div class="card-title">Must-Know Answers</div>
+    <div style="margin-top:8px;display:flex;flex-direction:column;gap:7px;">
+      <div class="qa-item"><span class="qa-q">Q: HashMap vs Hashtable vs ConcurrentHashMap?</span><br><span class="qa-a">→ HashMap: not thread-safe, nulls OK. Hashtable: fully synchronized, slow, no nulls. ConcurrentHashMap: lock-per-bucket, no nulls, best for concurrency.</span></div>
+      <div class="qa-item"><span class="qa-q">Q: Fail-fast vs fail-safe iterator?</span><br><span class="qa-a">→ Fail-fast (ArrayList, HashMap): throws ConcurrentModificationException on structural change during iteration. Fail-safe (CopyOnWriteArrayList, ConcurrentHashMap): iterates over snapshot — no exception.</span></div>
+      <div class="qa-item"><span class="qa-q">Q: Why override equals AND hashCode together?</span><br><span class="qa-a">→ HashMap contract: equal objects must have equal hashCodes. Override equals without hashCode → equal objects land in different buckets → duplicates in HashMap/HashSet.</span></div>
+      <div class="qa-item"><span class="qa-q">Q: What happens if hashCode() always returns 1?</span><br><span class="qa-a">→ All entries go to same bucket → HashMap degrades to linked list → O(n) for get/put. Java 8 treeifies at 8 entries → O(log n) as fallback.</span></div>
+      <div class="qa-item"><span class="qa-q">Q: Arrays.asList vs List.of?</span><br><span class="qa-a">→ Arrays.asList: fixed-size (no add/remove), allows null, backed by array (set allowed). List.of (Java 9): truly immutable, no nulls, no set/add/remove.</span></div>
+    </div>
+  </div>
+  <div class="card" style="padding:12px 16px;">
+    <div class="card-title">Gotchas & Traps</div>
+    <div style="margin-top:8px;display:flex;flex-direction:column;gap:8px;">
+      <div class="qa-item"><span class="qa-q">Trap: Modifying list while iterating</span><br><span class="qa-a">→ list.forEach(e -> list.remove(e)) throws ConcurrentModificationException. Fix: use Iterator.remove() or collect then removeAll.</span></div>
+      <div class="qa-item"><span class="qa-q">Trap: null key in TreeMap</span><br><span class="qa-a">→ TreeMap uses compareTo() for ordering. null.compareTo() → NullPointerException. TreeMap does NOT allow null keys.</span></div>
+      <div class="qa-item"><span class="qa-q">Trap: compareTo() vs equals() inconsistency</span><br><span class="qa-a">→ TreeSet uses compareTo() for equality — not equals(). If compareTo() returns 0 but equals() is false → TreeSet thinks elements are equal (won't add duplicate).</span></div>
+      <div class="qa-item"><span class="qa-q">Trap: Mutable keys in HashMap</span><br><span class="qa-a">→ If you mutate a key after putting it in HashMap, its hashCode changes → you can't find the entry anymore. Always use immutable keys (String, Integer, etc.).</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">Java Collections Framework Cheat Sheet · Saket © 2026 · Covers: List · Set · Map · Queue · Deque · HashMap Internals · Complexity · Fail-Fast/Safe</div>
+</body>
+</html>

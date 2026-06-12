@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kafka Architecture & Concepts Cheat Sheet</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0f14;
+    --surface: #141720;
+    --surface2: #1c2030;
+    --border: #252a3a;
+    --kafka-orange: #ff6b2b;
+    --kafka-yellow: #f5c518;
+    --electric-blue: #3b8eff;
+    --teal: #00c9a7;
+    --purple: #a78bfa;
+    --red: #ff4d6d;
+    --green: #22c55e;
+    --text: #e8eaf0;
+    --text-muted: #8892a4;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Inter', sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    padding: 24px;
+    min-width: 900px;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    text-align: center;
+    margin-bottom: 28px;
+    position: relative;
+  }
+  .header-eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--kafka-orange);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .header h1 {
+    font-size: 44px;
+    font-weight: 900;
+    letter-spacing: -1px;
+    line-height: 1;
+  }
+  .header h1 .k { color: var(--kafka-orange); }
+  .header h1 .rest { color: var(--text); }
+  .header-sub {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--text-muted);
+    font-family: var(--mono);
+  }
+  .header-line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px;
+    justify-content: center;
+  }
+  .pill {
+    background: var(--kafka-orange);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .pill.blue { background: var(--electric-blue); }
+  .pill.teal { background: var(--teal); color: #0d0f14; }
+  .pill.purple { background: var(--purple); color: #0d0f14; }
+
+  /* ── SECTION HEADER ── */
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .section-badge {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 800;
+    flex-shrink: 0;
+  }
+  .section-title h2 {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .section-title .line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── GRID LAYOUTS ── */
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 18px; }
+  .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 18px; }
+  .grid-1-2 { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; margin-bottom: 18px; }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--accent, var(--kafka-orange));
+  }
+  .card.blue { --accent: var(--electric-blue); }
+  .card.teal { --accent: var(--teal); }
+  .card.purple { --accent: var(--purple); }
+  .card.yellow { --accent: var(--kafka-yellow); }
+  .card.green { --accent: var(--green); }
+  .card.red { --accent: var(--red); }
+
+  .card-icon {
+    font-size: 22px;
+    margin-bottom: 6px;
+  }
+  .card-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent, var(--kafka-orange));
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 5px;
+  }
+  .card-desc {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+  .card-example {
+    margin-top: 8px;
+    background: var(--surface2);
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--kafka-yellow);
+  }
+  .card-example .label {
+    color: var(--text-muted);
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  /* ── ARCHITECTURE DIAGRAM ── */
+  .arch-diagram {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 18px;
+  }
+  .arch-flow {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    justify-content: center;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .arch-node {
+    background: var(--surface2);
+    border-radius: 8px;
+    padding: 10px 14px;
+    text-align: center;
+    min-width: 90px;
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+  }
+  .arch-node .node-icon { font-size: 20px; }
+  .arch-node .node-label {
+    font-size: 11px;
+    font-weight: 700;
+    margin-top: 4px;
+    color: var(--text);
+  }
+  .arch-node .node-sub {
+    font-size: 9px;
+    color: var(--text-muted);
+    margin-top: 2px;
+    font-family: var(--mono);
+  }
+  .arch-node.orange { border-color: var(--kafka-orange); }
+  .arch-node.blue { border-color: var(--electric-blue); }
+  .arch-node.teal { border-color: var(--teal); }
+  .arch-node.purple { border-color: var(--purple); }
+
+  .arch-arrow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 4px;
+    flex-shrink: 0;
+  }
+  .arch-arrow .arrow-line {
+    width: 40px; height: 2px;
+    background: var(--border);
+    position: relative;
+  }
+  .arch-arrow .arrow-line::after {
+    content: '▶';
+    position: absolute;
+    right: -6px; top: -7px;
+    font-size: 10px;
+    color: var(--kafka-orange);
+  }
+  .arch-arrow .arrow-label {
+    font-size: 9px;
+    color: var(--kafka-orange);
+    font-family: var(--mono);
+    margin-top: 3px;
+  }
+
+  /* ── TOPIC/PARTITION DIAGRAM ── */
+  .partition-diagram {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .partition-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .partition-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    width: 70px;
+    flex-shrink: 0;
+  }
+  .partition-segments {
+    display: flex;
+    gap: 3px;
+  }
+  .seg {
+    width: 28px; height: 22px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    font-family: var(--mono);
+    font-weight: 700;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+  }
+  .seg.filled { background: #ff6b2b22; border-color: var(--kafka-orange); color: var(--kafka-orange); }
+  .seg.new-msg { background: #f5c51822; border-color: var(--kafka-yellow); color: var(--kafka-yellow); }
+  .seg.read { background: #3b8eff22; border-color: var(--electric-blue); color: var(--electric-blue); }
+  .offset-labels {
+    display: flex;
+    gap: 3px;
+    margin-left: 75px;
+  }
+  .offset-label {
+    width: 28px;
+    font-size: 9px;
+    color: var(--text-muted);
+    font-family: var(--mono);
+    text-align: center;
+  }
+
+  /* ── TAG LIST ── */
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 6px;
+  }
+  .tag {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 7px;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+  .tag.orange { border-color: #ff6b2b55; color: var(--kafka-orange); }
+  .tag.blue { border-color: #3b8eff55; color: var(--electric-blue); }
+  .tag.teal { border-color: #00c9a755; color: var(--teal); }
+  .tag.green { border-color: #22c55e55; color: var(--green); }
+  .tag.red { border-color: #ff4d6d55; color: var(--red); }
+
+  /* ── COMPARISON TABLE ── */
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+  }
+  .compare-table th {
+    background: var(--surface2);
+    padding: 7px 10px;
+    text-align: left;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+  }
+  .compare-table td {
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    line-height: 1.4;
+  }
+  .compare-table tr:last-child td { border-bottom: none; }
+  .compare-table .hl { color: var(--kafka-orange); font-weight: 600; font-family: var(--mono); font-size: 10px; }
+  .compare-table .hl.blue { color: var(--electric-blue); }
+  .compare-table .hl.teal { color: var(--teal); }
+  .compare-table .hl.green { color: var(--green); }
+
+  /* ── BADGE METRICS ── */
+  .metric-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .metric {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .metric-name { font-size: 11px; color: var(--text-muted); }
+  .metric-val {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--kafka-yellow);
+  }
+  .metric-bar-wrap {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-top: 2px;
+    overflow: hidden;
+  }
+  .metric-bar { height: 100%; border-radius: 2px; background: var(--kafka-orange); }
+
+  /* ── GOOD/BAD ── */
+  .good-bad {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 6px;
+  }
+  .good, .bad {
+    display: flex;
+    gap: 6px;
+    align-items: flex-start;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+  .good::before { content: '✓'; color: var(--green); font-weight: 700; flex-shrink: 0; }
+  .bad::before { content: '✗'; color: var(--red); font-weight: 700; flex-shrink: 0; }
+
+  /* ── CODE SNIPPET ── */
+  .code-block {
+    background: var(--surface2);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: #a8b5c8;
+    line-height: 1.6;
+    margin-top: 6px;
+    border: 1px solid var(--border);
+    overflow-x: auto;
+  }
+  .code-block .kw { color: var(--purple); }
+  .code-block .str { color: var(--kafka-yellow); }
+  .code-block .num { color: var(--teal); }
+  .code-block .cm { color: #4a5568; }
+
+  /* ── FOOTER ── */
+  .footer {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 10px;
+    color: var(--text-muted);
+    font-family: var(--mono);
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+  }
+
+  /* ── INLINE HIGHLIGHT ── */
+  .hl-orange { color: var(--kafka-orange); font-weight: 700; }
+  .hl-blue { color: var(--electric-blue); }
+  .hl-teal { color: var(--teal); }
+  .hl-yellow { color: var(--kafka-yellow); }
+
+  .span2 { grid-column: span 2; }
+  .span3 { grid-column: span 3; }
+</style>
+</head>
+<body>
+
+<!-- ══ HEADER ══ -->
+<div class="header">
+  <div class="header-eyebrow">Interview Cheat Sheet · Apache</div>
+  <h1><span class="k">KAFKA</span> <span class="rest">ARCHITECTURE</span></h1>
+  <div class="header-sub">Distributed Streaming Platform · Event-Driven Systems · Production Depth</div>
+  <div class="header-line">
+    <span class="pill">Core Concepts</span>
+    <span class="pill blue">Producers & Consumers</span>
+    <span class="pill teal">Delivery Semantics</span>
+    <span class="pill purple">Streams & Connect</span>
+  </div>
+</div>
+
+<!-- ══ SECTION 1: CORE ARCHITECTURE ══ -->
+<div class="section-title">
+  <div class="section-badge" style="background:#ff6b2b22;color:var(--kafka-orange);">1</div>
+  <h2 style="color:var(--kafka-orange);">Core Architecture</h2>
+  <div class="line"></div>
+</div>
+
+<!-- Architecture Flow Diagram -->
+<div class="arch-diagram">
+  <div style="font-size:11px;color:var(--text-muted);font-family:var(--mono);margin-bottom:12px;text-align:center;">DATA FLOW OVERVIEW</div>
+  <div class="arch-flow">
+    <div class="arch-node orange">
+      <div class="node-icon">📱</div>
+      <div class="node-label">Producer</div>
+      <div class="node-sub">App / Service</div>
+    </div>
+    <div class="arch-arrow">
+      <div class="arrow-line"></div>
+      <div class="arrow-label">publish</div>
+    </div>
+    <div class="arch-node orange" style="min-width:140px;">
+      <div class="node-icon">🗂️</div>
+      <div class="node-label">Topic / Partitions</div>
+      <div class="node-sub">ordered, immutable log</div>
+    </div>
+    <div class="arch-arrow">
+      <div class="arrow-line"></div>
+      <div class="arrow-label">subscribe</div>
+    </div>
+    <div class="arch-node blue">
+      <div class="node-icon">📦</div>
+      <div class="node-label">Consumer</div>
+      <div class="node-sub">Group / Instance</div>
+    </div>
+    <div class="arch-arrow">
+      <div class="arrow-line"></div>
+      <div class="arrow-label">commits</div>
+    </div>
+    <div class="arch-node teal">
+      <div class="node-icon">🗃️</div>
+      <div class="node-label">__offsets</div>
+      <div class="node-sub">internal topic</div>
+    </div>
+    <div class="arch-arrow">
+      <div class="arrow-line" style="background: #a78bfa22;"></div>
+      <div class="arrow-label" style="color:var(--purple);">metadata</div>
+    </div>
+    <div class="arch-node purple">
+      <div class="node-icon">🐘</div>
+      <div class="node-label">ZooKeeper / KRaft</div>
+      <div class="node-sub">cluster coordination</div>
+    </div>
+  </div>
+</div>
+
+<div class="grid-4">
+  <div class="card">
+    <div class="card-icon">🗃️</div>
+    <div class="card-title">Broker</div>
+    <div class="card-desc">A Kafka server that stores messages. A cluster has multiple brokers. One broker is the <span class="hl-orange">Controller</span> (manages metadata). Data is replicated across brokers.</div>
+    <div class="card-example"><span class="label">Key config</span>broker.id=1 / log.dirs=/data</div>
+  </div>
+  <div class="card blue">
+    <div class="card-icon">📁</div>
+    <div class="card-title">Topic</div>
+    <div class="card-desc">A named stream of records. Split into <span class="hl-blue">partitions</span>. Topics are multi-producer & multi-consumer. Retention is time or size-based.</div>
+    <div class="card-example"><span class="label">Example</span>payments.processed / order.events</div>
+  </div>
+  <div class="card teal">
+    <div class="card-icon">📊</div>
+    <div class="card-title">Partition</div>
+    <div class="card-desc">Ordered, immutable sequence of records. Each partition is replicated. Enables <span class="hl-teal">parallelism</span>. One partition → assigned to one consumer per group.</div>
+    <div class="card-example"><span class="label">Rule of thumb</span>partitions ≥ consumers in group</div>
+  </div>
+  <div class="card yellow">
+    <div class="card-icon">📍</div>
+    <div class="card-title">Offset</div>
+    <div class="card-desc">Integer ID for each record in a partition. Starts at 0, monotonically increasing. Stored in <span class="hl-yellow">__consumer_offsets</span> topic after commit.</div>
+    <div class="card-example"><span class="label">Format</span>topic:partition:offset → pay:2:1047</div>
+  </div>
+</div>
+
+<!-- ══ SECTION 2: TOPICS & PARTITIONS ══ -->
+<div class="section-title">
+  <div class="section-badge" style="background:#3b8eff22;color:var(--electric-blue);">2</div>
+  <h2 style="color:var(--electric-blue);">Topics, Partitions & Replication</h2>
+  <div class="line"></div>
+</div>
+
+<div class="grid-2">
+  <div class="card blue">
+    <div class="card-title">Partition Layout (Offset Sequence)</div>
+    <div style="margin-top:10px;">
+      <div class="offset-labels">
+        <div class="offset-label">0</div><div class="offset-label">1</div><div class="offset-label">2</div>
+        <div class="offset-label">3</div><div class="offset-label">4</div><div class="offset-label">5</div>
+        <div class="offset-label">6</div><div class="offset-label">7 ▶</div>
+      </div>
+      <div class="partition-diagram" style="margin-top:4px;">
+        <div class="partition-row">
+          <div class="partition-label">Partition 0</div>
+          <div class="partition-segments">
+            <div class="seg filled">A</div><div class="seg filled">B</div><div class="seg filled">C</div>
+            <div class="seg read">D</div><div class="seg read">E</div><div class="seg new-msg">F</div>
+            <div class="seg new-msg">G</div><div class="seg">→</div>
+          </div>
+        </div>
+        <div class="partition-row">
+          <div class="partition-label">Partition 1</div>
+          <div class="partition-segments">
+            <div class="seg filled">X</div><div class="seg filled">Y</div><div class="seg read">Z</div>
+            <div class="seg read">W</div><div class="seg new-msg">V</div><div class="seg">→</div>
+          </div>
+        </div>
+        <div class="partition-row">
+          <div class="partition-label">Partition 2</div>
+          <div class="partition-segments">
+            <div class="seg filled">1</div><div class="seg filled">2</div><div class="seg filled">3</div>
+            <div class="seg new-msg">4</div><div class="seg">→</div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:8px;display:flex;gap:12px;">
+        <div style="display:flex;align-items:center;gap:4px;"><div class="seg filled" style="width:14px;height:14px;font-size:0;"></div><span style="font-size:10px;color:var(--text-muted);">committed</span></div>
+        <div style="display:flex;align-items:center;gap:4px;"><div class="seg read" style="width:14px;height:14px;font-size:0;"></div><span style="font-size:10px;color:var(--text-muted);">consumer offset</span></div>
+        <div style="display:flex;align-items:center;gap:4px;"><div class="seg new-msg" style="width:14px;height:14px;font-size:0;"></div><span style="font-size:10px;color:var(--text-muted);">new messages</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card teal">
+    <div class="card-title">Replication & Leader/Follower</div>
+    <div class="card-desc" style="margin-top:6px;">
+      Each partition has <span class="hl-teal">1 Leader</span> + N-1 Followers.<br>
+      Producers/Consumers always talk to the <span class="hl-teal">Leader</span>.<br>
+      Followers replicate asynchronously.
+    </div>
+    <div style="margin-top:10px;background:var(--surface2);border-radius:8px;padding:10px;">
+      <div style="display:flex;gap:8px;justify-content:center;align-items:center;">
+        <div style="text-align:center;">
+          <div style="background:#00c9a733;border:1px solid var(--teal);border-radius:6px;padding:6px 12px;font-size:11px;font-weight:700;color:var(--teal);">Broker 1<br><span style="font-size:9px;color:var(--kafka-yellow);">LEADER P0</span></div>
+        </div>
+        <div style="font-size:11px;color:var(--text-muted);">replicates→</div>
+        <div style="text-align:center;">
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:6px 12px;font-size:11px;color:var(--text-muted);">Broker 2<br><span style="font-size:9px;">FOLLOWER</span></div>
+        </div>
+        <div style="font-size:11px;color:var(--text-muted);">replicates→</div>
+        <div style="text-align:center;">
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:6px 12px;font-size:11px;color:var(--text-muted);">Broker 3<br><span style="font-size:9px;">FOLLOWER</span></div>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:8px;font-size:10px;color:var(--text-muted);">
+      <span class="tag teal">ISR = In-Sync Replicas</span>
+      <span class="tag orange" style="margin-left:4px;">replication.factor=3</span>
+      <span class="tag blue" style="margin-left:4px;">min.insync.replicas=2</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SECTION 3: PRODUCER ══ -->
+<div class="section-title">
+  <div class="section-badge" style="background:#ff6b2b22;color:var(--kafka-orange);">3</div>
+  <h2 style="color:var(--kafka-orange);">Producer Deep Dive</h2>
+  <div class="line"></div>
+</div>
+
+<div class="grid-3">
+  <div class="card">
+    <div class="card-title">acks Config</div>
+    <div style="margin-top:6px;">
+      <table class="compare-table" style="font-size:10.5px;">
+        <tr><th>acks</th><th>Behaviour</th><th>Risk</th></tr>
+        <tr><td class="hl">acks=0</td><td>Fire & forget</td><td style="color:var(--red);">Data loss</td></tr>
+        <tr><td class="hl">acks=1</td><td>Leader only</td><td style="color:var(--kafka-yellow);">Loss if leader fails</td></tr>
+        <tr><td class="hl">acks=-1/all</td><td>All ISR brokers</td><td style="color:var(--green);">Safest</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="card blue">
+    <div class="card-title">Partitioning Strategy</div>
+    <div class="good-bad">
+      <div class="good">Key present → hash(key) % N → same partition → <span class="hl-blue">ordering guaranteed</span></div>
+      <div class="good">No key → round-robin across partitions</div>
+      <div class="good">Custom partitioner → implement Partitioner interface</div>
+      <div class="bad">Hot partition if key skew (e.g. all txns same userId)</div>
+    </div>
+  </div>
+  <div class="card yellow">
+    <div class="card-title">Idempotent Producer</div>
+    <div class="card-desc">Enable with <span class="hl-yellow">enable.idempotence=true</span>. Kafka assigns producer a PID. Each message gets a sequence number. Broker deduplicates retries automatically. Prevents duplicates on retry.</div>
+    <div class="code-block">
+      <span class="kw">props</span>.put(<span class="str">"enable.idempotence"</span>, <span class="str">"true"</span>);<br>
+      <span class="kw">props</span>.put(<span class="str">"acks"</span>, <span class="str">"all"</span>); <span class="cm">// auto-set</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SECTION 4: CONSUMER ══ -->
+<div class="section-title">
+  <div class="section-badge" style="background:#00c9a722;color:var(--teal);">4</div>
+  <h2 style="color:var(--teal);">Consumer & Consumer Groups</h2>
+  <div class="line"></div>
+</div>
+
+<div class="grid-3">
+  <div class="card teal">
+    <div class="card-title">Consumer Group Rules</div>
+    <div class="card-desc" style="margin-top:4px;">Each partition is consumed by <span class="hl-teal">exactly one</span> consumer in a group.<br><br>
+    If consumers > partitions → some consumers idle.<br>
+    If consumers < partitions → one consumer handles multiple partitions.</div>
+    <div style="margin-top:8px;background:var(--surface2);border-radius:6px;padding:8px;font-size:10px;font-family:var(--mono);">
+      <div style="color:var(--teal);">group-id: payment-processors</div>
+      <div style="color:var(--text-muted);margin-top:4px;">P0 → Consumer-1</div>
+      <div style="color:var(--text-muted);">P1 → Consumer-2</div>
+      <div style="color:var(--text-muted);">P2 → Consumer-1 <span style="color:var(--kafka-orange);">(2 partitions)</span></div>
+    </div>
+  </div>
+  <div class="card blue">
+    <div class="card-title">Offset Commit Strategies</div>
+    <div style="margin-top:6px;">
+      <table class="compare-table">
+        <tr><th>Mode</th><th>Behaviour</th></tr>
+        <tr><td class="hl blue">auto.commit</td><td>Commits every 5s, risk of duplicates</td></tr>
+        <tr><td class="hl blue">commitSync()</td><td>Blocks until committed, safe</td></tr>
+        <tr><td class="hl blue">commitAsync()</td><td>Non-blocking, callback</td></tr>
+        <tr><td class="hl blue">seek()</td><td>Manual offset replay/reset</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="card purple">
+    <div class="card-title">Rebalancing</div>
+    <div class="card-desc">Triggered when consumer joins/leaves group. Group Coordinator picks <span class="hl-orange">Group Leader</span> (first consumer) to assign partitions.</div>
+    <div style="margin-top:6px;">
+      <div class="tag">EAGER: stop-the-world revoke all</div>
+      <div class="tag teal" style="margin-top:4px;">COOPERATIVE: incremental rebalance (v2.4+)</div>
+    </div>
+    <div class="card-example"><span class="label">Config</span>partition.assignment.strategy = CooperativeStickyAssignor</div>
+  </div>
+</div>
+
+<!-- ══ SECTION 5: DELIVERY SEMANTICS ══ -->
+<div class="section-title">
+  <div class="section-badge" style="background:#a78bfa22;color:var(--purple);">5</div>
+  <h2 style="color:var(--purple);">Delivery Semantics</h2>
+  <div class="line"></div>
+</div>
+
+<div class="grid-3">
+  <div class="card red">
+    <div class="card-icon">⚡</div>
+    <div class="card-title">At Most Once</div>
+    <div class="card-desc">Commit offset <em>before</em> processing. Message may be <span class="hl-orange">lost</span> if processing fails. Fast, no re-delivery.</div>
+    <div class="good-bad">
+      <div class="good">Zero duplicates</div>
+      <div class="bad">Possible data loss</div>
+    </div>
+    <div class="card-example"><span class="label">Use case</span>Metrics, logs, analytics</div>
+  </div>
+  <div class="card yellow">
+    <div class="card-icon">🔄</div>
+    <div class="card-title">At Least Once</div>
+    <div class="card-desc">Commit offset <em>after</em> processing. On failure, re-reads from last offset. Messages may be <span class="hl-yellow">duplicated</span>.</div>
+    <div class="good-bad">
+      <div class="good">No data loss</div>
+      <div class="bad">Possible duplicates → need idempotent consumer</div>
+    </div>
+    <div class="card-example"><span class="label">Use case</span>Payments (with dedup logic)</div>
+  </div>
+  <div class="card green">
+    <div class="card-icon">✅</div>
+    <div class="card-title">Exactly Once (EOS)</div>
+    <div class="card-desc">Requires <span class="hl-teal">idempotent producer</span> + <span class="hl-teal">transactions</span>. Producer wraps in transaction. Consumer uses <span class="hl-teal">isolation.level=read_committed</span>.</div>
+    <div class="good-bad">
+      <div class="good">No loss, no duplicates</div>
+      <div class="bad">Higher latency, complexity</div>
+    </div>
+    <div class="card-example"><span class="label">Use case</span>Financial ledgers, order processing</div>
+  </div>
+</div>
+
+<!-- ══ SECTION 6: TRANSACTIONS ══ -->
+<div class="grid-2">
+  <div class="card green">
+    <div class="card-title">Kafka Transactions (EOS Pattern)</div>
+    <div class="code-block">
+      <span class="kw">producer</span>.initTransactions();<br>
+      <span class="kw">try</span> {<br>
+      &nbsp;&nbsp;<span class="kw">producer</span>.beginTransaction();<br>
+      &nbsp;&nbsp;<span class="kw">producer</span>.send(<span class="str">record1</span>);<br>
+      &nbsp;&nbsp;<span class="kw">producer</span>.sendOffsetsToTransaction(offsets, groupMetadata);<br>
+      &nbsp;&nbsp;<span class="kw">producer</span>.commitTransaction(); <span class="cm">// atomic</span><br>
+      } <span class="kw">catch</span> (Exception e) {<br>
+      &nbsp;&nbsp;<span class="kw">producer</span>.abortTransaction();<br>
+      }
+    </div>
+  </div>
+  <div class="card blue">
+    <div class="card-title">Key Consumer Configs</div>
+    <div style="margin-top:6px;">
+      <table class="compare-table">
+        <tr><th>Property</th><th>Value</th><th>Effect</th></tr>
+        <tr><td>auto.offset.reset</td><td class="hl blue">earliest</td><td>Read from beginning</td></tr>
+        <tr><td>auto.offset.reset</td><td class="hl blue">latest</td><td>Skip old messages</td></tr>
+        <tr><td>isolation.level</td><td class="hl teal">read_committed</td><td>EOS consumer</td></tr>
+        <tr><td>max.poll.records</td><td class="hl">500</td><td>Batch size</td></tr>
+        <tr><td>session.timeout.ms</td><td class="hl">45000</td><td>Heartbeat window</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SECTION 7: KAFKA STREAMS ══ -->
+<div class="section-title">
+  <div class="section-badge" style="background:#f5c51822;color:var(--kafka-yellow);">6</div>
+  <h2 style="color:var(--kafka-yellow);">Kafka Streams & Processing</h2>
+  <div class="line"></div>
+</div>
+
+<div class="grid-4">
+  <div class="card yellow">
+    <div class="card-icon">🌊</div>
+    <div class="card-title">KStream</div>
+    <div class="card-desc">Unbounded stream of records. Every record is independent. Think of it as a <span class="hl-yellow">diff / changelog</span>.</div>
+    <div class="card-example"><span class="label">Example</span>payment.events → each txn</div>
+  </div>
+  <div class="card teal">
+    <div class="card-icon">📋</div>
+    <div class="card-title">KTable</div>
+    <div class="card-desc">Changelog stream interpreted as <span class="hl-teal">latest value per key</span>. Like a materialized view. New record = update.</div>
+    <div class="card-example"><span class="label">Example</span>user.balances → current balance</div>
+  </div>
+  <div class="card purple">
+    <div class="card-icon">🌐</div>
+    <div class="card-title">GlobalKTable</div>
+    <div class="card-desc">Like KTable but <span class="hl-orange">replicated across all instances</span>. For enrichment with small reference data (no repartition).</div>
+    <div class="card-example"><span class="label">Example</span>currency.codes → lookup table</div>
+  </div>
+  <div class="card blue">
+    <div class="card-icon">🪟</div>
+    <div class="card-title">Windowing</div>
+    <div class="card-desc"><span class="hl-blue">Tumbling</span>: fixed, non-overlapping<br><span class="hl-blue">Hopping</span>: fixed, overlapping<br><span class="hl-blue">Session</span>: activity-based gap</div>
+    <div class="card-example"><span class="label">Example</span>Txns per 5-min window</div>
+  </div>
+</div>
+
+<!-- ══ SECTION 8: PERFORMANCE & SCHEMA ══ -->
+<div class="section-title">
+  <div class="section-badge" style="background:#22c55e22;color:var(--green);">7</div>
+  <h2 style="color:var(--green);">Performance Tuning & Schema Registry</h2>
+  <div class="line"></div>
+</div>
+
+<div class="grid-3">
+  <div class="card green">
+    <div class="card-title">Producer Throughput Tuning</div>
+    <div style="margin-top:6px;">
+      <table class="compare-table">
+        <tr><th>Config</th><th>Value</th><th>Effect</th></tr>
+        <tr><td>batch.size</td><td class="hl green">65536</td><td>Larger batches</td></tr>
+        <tr><td>linger.ms</td><td class="hl green">20</td><td>Wait to batch</td></tr>
+        <tr><td>compression.type</td><td class="hl green">snappy</td><td>Less I/O</td></tr>
+        <tr><td>buffer.memory</td><td class="hl green">64MB</td><td>Larger buffer</td></tr>
+        <tr><td>max.in.flight</td><td class="hl green">5</td><td>Pipeline depth</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Broker Retention Config</div>
+    <div style="margin-top:6px;">
+      <table class="compare-table">
+        <tr><th>Property</th><th>Purpose</th></tr>
+        <tr><td class="hl">log.retention.hours</td><td>Time-based deletion (default 168h)</td></tr>
+        <tr><td class="hl">log.retention.bytes</td><td>Size-based deletion per partition</td></tr>
+        <tr><td class="hl">log.segment.bytes</td><td>Segment rollover size</td></tr>
+        <tr><td class="hl">cleanup.policy</td><td>delete or compact</td></tr>
+        <tr><td class="hl teal">log.compaction</td><td>Keep latest value per key</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="card purple">
+    <div class="card-icon">📐</div>
+    <div class="card-title">Schema Registry</div>
+    <div class="card-desc">Centralized schema management. Stores <span class="hl-orange">Avro / Protobuf / JSON Schema</span>. Enables backward/forward compatibility.</div>
+    <div class="good-bad" style="margin-top:8px;">
+      <div class="good">Schema ID embedded in message header</div>
+      <div class="good">BACKWARD: new reader reads old data</div>
+      <div class="good">FORWARD: old reader reads new data</div>
+      <div class="bad">Breaking change = schema evolution violation</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SECTION 9: INTERVIEW QUICK FIRE ══ -->
+<div class="section-title">
+  <div class="section-badge" style="background:#ff4d6d22;color:var(--red);">8</div>
+  <h2 style="color:var(--red);">Interview Quick-Fire Q&A</h2>
+  <div class="line"></div>
+</div>
+
+<div class="grid-2">
+  <div class="card red" style="padding:12px 16px;">
+    <div class="card-title">Must-Know Answers</div>
+    <div style="margin-top:8px;display:flex;flex-direction:column;gap:7px;">
+      <div style="font-size:11px;"><span style="color:var(--kafka-yellow);font-weight:700;">Q: </span><span style="color:var(--text-muted);">How does Kafka guarantee ordering?</span><br>
+      <span style="color:var(--text);font-size:10.5px;">→ Only within a partition. Use same key to route to same partition. Cross-partition ordering not guaranteed.</span></div>
+      <div style="font-size:11px;"><span style="color:var(--kafka-yellow);font-weight:700;">Q: </span><span style="color:var(--text-muted);">Consumer lag — what is it?</span><br>
+      <span style="color:var(--text);font-size:10.5px;">→ Difference between latest offset and consumer committed offset. Monitor via JMX or Confluent Control Center.</span></div>
+      <div style="font-size:11px;"><span style="color:var(--kafka-yellow);font-weight:700;">Q: </span><span style="color:var(--text-muted);">ZooKeeper vs KRaft mode?</span><br>
+      <span style="color:var(--text);font-size:10.5px;">→ ZooKeeper = external dependency. KRaft (Kafka 3.3+) = metadata self-managed via Raft log. No ZK needed.</span></div>
+      <div style="font-size:11px;"><span style="color:var(--kafka-yellow);font-weight:700;">Q: </span><span style="color:var(--text-muted);">What is a Dead Letter Topic?</span><br>
+      <span style="color:var(--text);font-size:10.5px;">→ Topic where failed/unprocessable messages are forwarded. Enables error isolation without blocking main pipeline.</span></div>
+    </div>
+  </div>
+  <div class="card" style="padding:12px 16px;">
+    <div class="card-title">Fintech Kafka Patterns</div>
+    <div style="margin-top:8px;display:flex;flex-direction:column;gap:7px;">
+      <div style="font-size:11px;"><span style="color:var(--kafka-orange);font-weight:700;">Pattern: </span><span style="color:var(--text);">Payment Idempotency</span><br>
+      <span style="color:var(--text-muted);font-size:10.5px;">→ txn-id as Kafka key + EOS producer + idempotency check in DB before posting to ledger.</span></div>
+      <div style="font-size:11px;"><span style="color:var(--kafka-orange);font-weight:700;">Pattern: </span><span style="color:var(--text);">Saga Choreography</span><br>
+      <span style="color:var(--text-muted);font-size:10.5px;">→ Each microservice listens to Kafka events and publishes outcome. No central coordinator. Compensating events on failure.</span></div>
+      <div style="font-size:11px;"><span style="color:var(--kafka-orange);font-weight:700;">Pattern: </span><span style="color:var(--text);">Event Sourcing + Kafka</span><br>
+      <span style="color:var(--text-muted);font-size:10.5px;">→ Kafka as event store. Replay from offset 0 to rebuild state. Log compaction retains latest state per entity.</span></div>
+      <div style="font-size:11px;"><span style="color:var(--kafka-orange);font-weight:700;">Pattern: </span><span style="color:var(--text);">CQRS with Kafka Streams</span><br>
+      <span style="color:var(--text-muted);font-size:10.5px;">→ Write events to command topic. KStream aggregates to KTable (read model). Query via interactive queries.</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SECTION 10: KAFKA CONNECT ══ -->
+<div class="section-title">
+  <div class="section-badge" style="background:#3b8eff22;color:var(--electric-blue);">9</div>
+  <h2 style="color:var(--electric-blue);">Kafka Connect & Ecosystem</h2>
+  <div class="line"></div>
+</div>
+<div class="grid-4">
+  <div class="card blue">
+    <div class="card-icon">🔌</div>
+    <div class="card-title">Kafka Connect</div>
+    <div class="card-desc">Framework to integrate external systems. <span class="hl-blue">Source connectors</span> (DB→Kafka), <span class="hl-blue">Sink connectors</span> (Kafka→DB). No custom code needed.</div>
+    <div class="card-example"><span class="label">Example</span>Debezium CDC → Postgres</div>
+  </div>
+  <div class="card teal">
+    <div class="card-icon">🔗</div>
+    <div class="card-title">Debezium (CDC)</div>
+    <div class="card-desc">Reads DB binlog and streams <span class="hl-teal">change events</span> to Kafka. Enables real-time data synchronization. Used in Reference Data systems.</div>
+    <div class="card-example"><span class="label">Topics</span>db.schema.tablename</div>
+  </div>
+  <div class="card yellow">
+    <div class="card-icon">⚙️</div>
+    <div class="card-title">MirrorMaker 2</div>
+    <div class="card-desc">Replicates topics across Kafka clusters. Used for <span class="hl-yellow">DR / geo-replication</span>. Preserves offsets. Active-Active or Active-Passive.</div>
+    <div class="card-example"><span class="label">Use case</span>Multi-region payments</div>
+  </div>
+  <div class="card purple">
+    <div class="card-icon">📊</div>
+    <div class="card-title">Monitoring</div>
+    <div class="card-desc">Key metrics: <span class="hl-orange">consumer lag</span>, under-replicated partitions, request latency, ISR shrink rate. Tools: <span class="hl-purple">JMX, Prometheus, Grafana</span>.</div>
+    <div class="card-example"><span class="label">Alert on</span>kafka.consumer.lag > 10000</div>
+  </div>
+</div>
+
+<div class="footer">
+  Apache Kafka Architecture Cheat Sheet · Interview Ready · Saket © 2026 · Covers: Core, Producers, Consumers, EOS, Streams, Connect, Fintech Patterns
+</div>
+
+</body>
+</html>

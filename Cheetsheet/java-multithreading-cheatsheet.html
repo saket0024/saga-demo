@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Java Multithreading & Concurrency Cheat Sheet</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;500;600;700;800;900&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0d0f14; --surface: #141720; --surface2: #1c2030; --border: #252a3a;
+    --orange: #ff6b2b; --yellow: #f5c518; --blue: #3b8eff; --teal: #00c9a7;
+    --purple: #a78bfa; --red: #ff4d6d; --green: #22c55e;
+    --text: #e8eaf0; --text-muted: #8892a4;
+    --mono: 'JetBrains Mono', monospace; --sans: 'Inter', sans-serif;
+  }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); padding: 24px; min-width: 900px; }
+  .header { text-align: center; margin-bottom: 28px; }
+  .header-eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: 3px; color: var(--orange); text-transform: uppercase; margin-bottom: 8px; }
+  .header h1 { font-size: 44px; font-weight: 900; letter-spacing: -1px; line-height: 1; }
+  .header h1 .accent { color: var(--orange); }
+  .header-sub { margin-top: 8px; font-size: 13px; color: var(--text-muted); font-family: var(--mono); }
+  .header-line { display: flex; align-items: center; gap: 10px; margin-top: 14px; justify-content: center; }
+  .pill { background: var(--orange); color: #fff; font-size: 10px; font-weight: 700; padding: 3px 10px; border-radius: 20px; letter-spacing: 1px; text-transform: uppercase; }
+  .pill.blue { background: var(--blue); } .pill.teal { background: var(--teal); color: #0d0f14; } .pill.purple { background: var(--purple); color: #0d0f14; } .pill.green { background: var(--green); color: #0d0f14; }
+  .section-title { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .section-badge { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; flex-shrink: 0; }
+  .section-title h2 { font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
+  .section-title .line { flex: 1; height: 1px; background: var(--border); }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 18px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; position: relative; overflow: hidden; }
+  .card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--accent, var(--orange)); }
+  .card.blue { --accent: var(--blue); } .card.teal { --accent: var(--teal); } .card.purple { --accent: var(--purple); } .card.yellow { --accent: var(--yellow); } .card.green { --accent: var(--green); } .card.red { --accent: var(--red); }
+  .card-title { font-size: 12px; font-weight: 700; color: var(--accent, var(--orange)); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; }
+  .card-desc { font-size: 11.5px; color: var(--text-muted); line-height: 1.5; }
+  .code-block { background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; font-family: var(--mono); font-size: 10.5px; color: var(--yellow); line-height: 1.6; margin-top: 8px; }
+  .code-block .kw { color: var(--blue); } .code-block .cm { color: var(--text-muted); } .code-block .str { color: var(--green); } .code-block .cls { color: var(--teal); }
+  .compare-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 6px; }
+  .compare-table th { background: var(--surface2); color: var(--text-muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; padding: 5px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+  .compare-table td { padding: 5px 8px; border-bottom: 1px solid var(--border); color: var(--text); font-size: 10.5px; vertical-align: top; }
+  .compare-table tr:last-child td { border-bottom: none; }
+  .hl { background: #ff6b2b22; color: var(--orange); padding: 1px 5px; border-radius: 3px; font-family: var(--mono); font-size: 10px; }
+  .hl.blue { background: #3b8eff22; color: var(--blue); } .hl.teal { background: #00c9a722; color: var(--teal); } .hl.green { background: #22c55e22; color: var(--green); } .hl.red { background: #ff4d6d22; color: var(--red); } .hl.purple { background: #a78bfa22; color: var(--purple); } .hl.yellow { background: #f5c51822; color: var(--yellow); }
+  .good-bad { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+  .good { font-size: 11px; color: var(--green); padding-left: 14px; position: relative; line-height: 1.4; }
+  .good::before { content: '✓'; position: absolute; left: 0; font-weight: 700; }
+  .bad { font-size: 11px; color: var(--red); padding-left: 14px; position: relative; line-height: 1.4; }
+  .bad::before { content: '✗'; position: absolute; left: 0; font-weight: 700; }
+  .qa-item { margin-bottom: 8px; font-size: 11px; }
+  .qa-q { color: var(--yellow); font-weight: 700; }
+  .qa-a { color: var(--text); font-size: 10.5px; margin-top: 2px; padding-left: 12px; }
+  .footer { text-align: center; margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); font-family: var(--mono); font-size: 11px; color: var(--text-muted); }
+  .full-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 18px; position: relative; overflow: hidden; }
+  .full-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--orange); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-eyebrow">Java Interview Prep · Senior Engineer</div>
+  <h1><span class="accent">Multithreading</span><span> & Concurrency</span></h1>
+  <div class="header-sub">Threads · Synchronization · Locks · JMM · Atomic · Concurrent Collections</div>
+  <div class="header-line">
+    <span class="pill">Java 21</span><span class="pill blue">Virtual Threads</span><span class="pill teal">JMM</span><span class="pill purple">Locks &amp; Atomics</span>
+  </div>
+</div>
+
+<!-- SECTION 1: THREAD LIFECYCLE -->
+<div class="section-title">
+  <div class="section-badge" style="background:#ff6b2b22;color:var(--orange);">1</div>
+  <h2 style="color:var(--orange);">Thread Lifecycle</h2>
+  <div class="line"></div>
+</div>
+<div class="full-card">
+  <div class="card-title">Thread State Machine</div>
+  <div class="code-block" style="font-size:11px;line-height:1.8;">
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm">┌──────────────────────────────────────────────────────────┐</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm">│</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Thread State Machine&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm">│</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm">└──────────────────────────────────────────────────────────┘</span><br><br>
+&nbsp;&nbsp;<span class="cls">NEW</span> ──<span class="kw">start()</span>──▶ <span class="cls">RUNNABLE</span> ──<span class="kw">scheduler</span>──▶ <span class="cls">RUNNING</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;─────┼─────────────────────────<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">lock contention</span>▼&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">wait()/join()</span>▼&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">sleep(n)</span>▼<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cls">BLOCKED</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cls">WAITING</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cls">TIMED_WAITING</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">lock free</span>▼&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">notify()/join done</span>▼&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">timeout</span>▼<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cls">RUNNABLE</span> ◀───────────────────<br><br>
+&nbsp;&nbsp;<span class="cm">run() completes / exception thrown ──▶ TERMINATED</span>
+  </div>
+</div>
+
+<!-- SECTION 2: CREATING THREADS -->
+<div class="section-title">
+  <div class="section-badge" style="background:#3b8eff22;color:var(--blue);">2</div>
+  <h2 style="color:var(--blue);">Creating Threads</h2>
+  <div class="line"></div>
+</div>
+<div class="grid-3">
+  <div class="card blue">
+    <div class="card-title">Thread Subclass</div>
+    <div class="code-block">
+<span class="kw">class</span> <span class="cls">MyThread</span> <span class="kw">extends</span> <span class="cls">Thread</span> {<br>
+&nbsp;&nbsp;@Override <span class="kw">public void</span> run() {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;System.out.println(<span class="str">"running"</span>);<br>
+&nbsp;&nbsp;}<br>
+}<br>
+<span class="kw">new</span> <span class="cls">MyThread</span>().start();
+    </div>
+    <div class="good-bad">
+      <div class="bad">Can't extend another class</div>
+      <div class="bad">Tightly coupled to Thread API</div>
+      <div class="good">Simple for quick tasks</div>
+    </div>
+  </div>
+  <div class="card teal">
+    <div class="card-title">Runnable (Preferred)</div>
+    <div class="code-block">
+<span class="cls">Runnable</span> task = () -> {<br>
+&nbsp;&nbsp;System.out.println(<span class="str">"task running"</span>);<br>
+};<br>
+<span class="kw">new</span> <span class="cls">Thread</span>(task).start();<br>
+<span class="cm">// Or via ExecutorService:</span><br>
+executor.execute(task);
+    </div>
+    <div class="good-bad">
+      <div class="good">Can implement other interfaces</div>
+      <div class="good">Decouples task from Thread</div>
+      <div class="bad">Cannot return result or throw checked exception</div>
+    </div>
+  </div>
+  <div class="card purple">
+    <div class="card-title">Callable + Future</div>
+    <div class="code-block">
+<span class="cls">Callable</span>&lt;String&gt; task = () -> {<br>
+&nbsp;&nbsp;<span class="kw">return</span> gateway.charge(req);<br>
+};<br>
+<span class="cls">Future</span>&lt;String&gt; f = executor.submit(task);<br>
+<span class="cm">// blocks until done (use timeout!):</span><br>
+String result = f.get(5, <span class="cls">TimeUnit</span>.SECONDS);
+    </div>
+    <div class="good-bad">
+      <div class="good">Returns result + throws checked exceptions</div>
+      <div class="good">Cancellable via Future.cancel()</div>
+      <div class="bad">f.get() blocks — always use timeout</div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 3: SYNCHRONIZATION -->
+<div class="section-title">
+  <div class="section-badge" style="background:#00c9a722;color:var(--teal);">3</div>
+  <h2 style="color:var(--teal);">Synchronization</h2>
+  <div class="line"></div>
+</div>
+<div class="grid-3">
+  <div class="card teal">
+    <div class="card-title">synchronized method</div>
+    <div class="code-block">
+<span class="kw">public synchronized void</span> deposit(<span class="kw">double</span> amt){<br>
+&nbsp;&nbsp;balance += amt; <span class="cm">// thread-safe</span><br>
+}<br>
+<span class="cm">// Lock: 'this' instance (or Class for static)</span><br>
+<span class="cm">// Solves: race condition, visibility</span><br>
+<span class="cm">// Doesn't solve: deadlock, starvation</span>
+    </div>
+    <div class="bad" style="margin-top:6px;">Locks entire method — reduces throughput</div>
+  </div>
+  <div class="card blue">
+    <div class="card-title">synchronized block (Prefer)</div>
+    <div class="code-block">
+<span class="kw">private final</span> Object lock = <span class="kw">new</span> Object();<br><br>
+<span class="kw">public void</span> deposit(<span class="kw">double</span> amt) {<br>
+&nbsp;&nbsp;<span class="cm">// non-critical code here (no lock)</span><br>
+&nbsp;&nbsp;<span class="kw">synchronized</span>(lock) {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;balance += amt; <span class="cm">// minimal critical section</span><br>
+&nbsp;&nbsp;}<br>
+}
+    </div>
+    <div class="good" style="margin-top:6px;">Finer-grained — better throughput</div>
+  </div>
+  <div class="card yellow">
+    <div class="card-title">volatile keyword</div>
+    <div class="code-block">
+<span class="kw">private volatile boolean</span> running = <span class="kw">true</span>;<br><br>
+<span class="cm">// Thread-1 sets running = false</span><br>
+<span class="cm">// Thread-2 sees the change IMMEDIATELY</span><br>
+<span class="cm">// Without volatile: Thread-2 reads</span><br>
+<span class="cm">// stale cached value → infinite loop!</span><br><br>
+<span class="cm">// Solves: visibility</span><br>
+<span class="cm">// Does NOT solve: atomicity (i++ is NOT safe)</span>
+    </div>
+    <div class="bad" style="margin-top:6px;">volatile i++ is still NOT atomic</div>
+  </div>
+</div>
+
+<!-- SECTION 4: JAVA MEMORY MODEL -->
+<div class="section-title">
+  <div class="section-badge" style="background:#f5c51822;color:var(--yellow);">4</div>
+  <h2 style="color:var(--yellow);">Java Memory Model (JMM)</h2>
+  <div class="line"></div>
+</div>
+<div class="grid-2">
+  <div class="card yellow">
+    <div class="card-title">Happens-Before Rules</div>
+    <table class="compare-table">
+      <tr><th>#</th><th>Rule</th><th>Meaning</th></tr>
+      <tr><td>1</td><td><span class="hl yellow">Program Order</span></td><td>Each action HB next action in same thread</td></tr>
+      <tr><td>2</td><td><span class="hl yellow">Monitor Lock</span></td><td>unlock() HB every subsequent lock()</td></tr>
+      <tr><td>3</td><td><span class="hl yellow">Volatile Write→Read</span></td><td>volatile write HB subsequent volatile read</td></tr>
+      <tr><td>4</td><td><span class="hl yellow">Thread Start</span></td><td>start() HB any action in started thread</td></tr>
+      <tr><td>5</td><td><span class="hl yellow">Thread Join</span></td><td>Actions in thread HB join() returns</td></tr>
+      <tr><td>6</td><td><span class="hl yellow">Transitivity</span></td><td>If A HB B and B HB C, then A HB C</td></tr>
+    </table>
+  </div>
+  <div class="card blue">
+    <div class="card-title">Visibility Problem & volatile Fix</div>
+    <div class="code-block">
+<span class="cm">// WITHOUT volatile:</span><br>
+<span class="cm">// CPU-1 cache: flag = true</span><br>
+<span class="cm">// CPU-2 cache: flag = false (stale!)</span><br>
+<span class="cm">// Thread-2 never sees Thread-1's write</span><br><br>
+<span class="cm">// WITH volatile:</span><br>
+<span class="kw">volatile boolean</span> flag = <span class="kw">false</span>;<br>
+<span class="cm">// Write flushes to main memory</span><br>
+<span class="cm">// Read bypasses cache, reads main memory</span><br>
+<span class="cm">// Guarantees: visibility + ordering</span><br>
+<span class="cm">// Does NOT guarantee: atomicity</span>
+    </div>
+    <div style="margin-top:8px;">
+      <table class="compare-table">
+        <tr><th>Guarantee</th><th>volatile</th><th>synchronized</th></tr>
+        <tr><td>Visibility</td><td><span class="hl green">✓ Yes</span></td><td><span class="hl green">✓ Yes</span></td></tr>
+        <tr><td>Atomicity</td><td><span class="hl red">✗ No</span></td><td><span class="hl green">✓ Yes</span></td></tr>
+        <tr><td>Mutual exclusion</td><td><span class="hl red">✗ No</span></td><td><span class="hl green">✓ Yes</span></td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 5: LOCKS -->
+<div class="section-title">
+  <div class="section-badge" style="background:#a78bfa22;color:var(--purple);">5</div>
+  <h2 style="color:var(--purple);">Lock Implementations</h2>
+  <div class="line"></div>
+</div>
+<div class="grid-4">
+  <div class="card purple">
+    <div class="card-title">ReentrantLock</div>
+    <div class="card-desc">Same thread can lock multiple times. Must unlock same number of times.</div>
+    <div class="code-block" style="font-size:10px;">
+<span class="cls">Lock</span> lock = <span class="kw">new</span> <span class="cls">ReentrantLock</span>();<br>
+lock.lock();<br>
+<span class="kw">try</span> {<br>
+&nbsp;&nbsp;<span class="cm">// critical section</span><br>
+} <span class="kw">finally</span> {<br>
+&nbsp;&nbsp;lock.unlock(); <span class="cm">// always!</span><br>
+}<br>
+<span class="cm">// tryLock(timeout) — avoids deadlock</span>
+    </div>
+  </div>
+  <div class="card blue">
+    <div class="card-title">ReadWriteLock</div>
+    <div class="card-desc">Multiple readers OR one writer. Readers don't block each other — great for read-heavy workloads.</div>
+    <div class="code-block" style="font-size:10px;">
+<span class="cls">ReadWriteLock</span> rwl =<br>
+&nbsp;&nbsp;<span class="kw">new</span> <span class="cls">ReentrantReadWriteLock</span>();<br>
+rwl.readLock().lock(); <span class="cm">// many readers ok</span><br>
+rwl.readLock().unlock();<br>
+rwl.writeLock().lock(); <span class="cm">// exclusive</span><br>
+rwl.writeLock().unlock();
+    </div>
+  </div>
+  <div class="card teal">
+    <div class="card-title">StampedLock</div>
+    <div class="card-desc">Optimistic reads — no lock acquired. Validate stamp; retry if write occurred.</div>
+    <div class="code-block" style="font-size:10px;">
+<span class="cls">StampedLock</span> sl = <span class="kw">new</span> <span class="cls">StampedLock</span>();<br>
+<span class="kw">long</span> stamp = sl.tryOptimisticRead();<br>
+<span class="kw">double</span> val = balance; <span class="cm">// read</span><br>
+<span class="kw">if</span>(!sl.validate(stamp)){<br>
+&nbsp;&nbsp;stamp = sl.readLock();<br>
+&nbsp;&nbsp;<span class="kw">try</span> { val = balance; }<br>
+&nbsp;&nbsp;<span class="kw">finally</span> { sl.unlockRead(stamp); }<br>
+}
+    </div>
+  </div>
+  <div class="card green">
+    <div class="card-title">Lock vs synchronized</div>
+    <table class="compare-table" style="margin-top:4px;">
+      <tr><th>Feature</th><th>synchronized</th><th>Lock</th></tr>
+      <tr><td>Try-lock</td><td>✗</td><td>✓</td></tr>
+      <tr><td>Interruptible</td><td>✗</td><td>✓</td></tr>
+      <tr><td>Fairness</td><td>✗</td><td>✓</td></tr>
+      <tr><td>Multiple conditions</td><td>✗</td><td>✓</td></tr>
+      <tr><td>Auto-release</td><td>✓</td><td>✗ manual</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- SECTION 6: CONCURRENT COLLECTIONS -->
+<div class="section-title">
+  <div class="section-badge" style="background:#22c55e22;color:var(--green);">6</div>
+  <h2 style="color:var(--green);">Concurrent Collections</h2>
+  <div class="line"></div>
+</div>
+<div class="grid-4">
+  <div class="card green">
+    <div class="card-title">ConcurrentHashMap</div>
+    <div class="card-desc">Segment-level locking (Java 8: CAS + synchronized per bucket). Never locks whole map.</div>
+    <div class="code-block" style="font-size:10px;">
+<span class="cls">ConcurrentHashMap</span>&lt;String,Long&gt; map<br>
+&nbsp;&nbsp;= <span class="kw">new</span> <span class="cls">ConcurrentHashMap</span>&lt;&gt;();<br>
+map.putIfAbsent(<span class="str">"key"</span>, 1L);<br>
+map.computeIfAbsent(k, v->loadDB(k));<br>
+<span class="cm">// Null keys/values NOT allowed!</span>
+    </div>
+  </div>
+  <div class="card blue">
+    <div class="card-title">CopyOnWriteArrayList</div>
+    <div class="card-desc">Every write creates a fresh array copy. Reads are lock-free — ideal for read-heavy, rare-write lists.</div>
+    <div class="code-block" style="font-size:10px;">
+<span class="cls">CopyOnWriteArrayList</span>&lt;String&gt; list<br>
+&nbsp;&nbsp;= <span class="kw">new</span> <span class="cls">CopyOnWriteArrayList</span>&lt;&gt;();<br>
+list.add(<span class="str">"listener"</span>);<br>
+<span class="cm">// Iterator NEVER throws CME</span><br>
+<span class="cm">// Writes are O(n) — use for listeners</span>
+    </div>
+  </div>
+  <div class="card teal">
+    <div class="card-title">BlockingQueue</div>
+    <div class="card-desc">Producer-consumer pattern. put() blocks if full. take() blocks if empty.</div>
+    <div class="code-block" style="font-size:10px;">
+<span class="cls">BlockingQueue</span>&lt;Task&gt; q =<br>
+&nbsp;&nbsp;<span class="kw">new</span> <span class="cls">ArrayBlockingQueue</span>&lt;&gt;(100);<br>
+q.put(task);&nbsp;&nbsp;<span class="cm">// blocks if full</span><br>
+Task t = q.take(); <span class="cm">// blocks if empty</span><br>
+q.offer(task, 5, SECONDS); <span class="cm">// timeout</span>
+    </div>
+  </div>
+  <div class="card purple">
+    <div class="card-title">ConcurrentLinkedDeque</div>
+    <div class="card-desc">Lock-free doubly-linked deque using CAS. Non-blocking push/pop from both ends.</div>
+    <div class="code-block" style="font-size:10px;">
+<span class="cls">ConcurrentLinkedDeque</span>&lt;Task&gt; deque<br>
+&nbsp;&nbsp;= <span class="kw">new</span> <span class="cls">ConcurrentLinkedDeque</span>&lt;&gt;();<br>
+deque.offerFirst(urgentTask);<br>
+deque.offerLast(normalTask);<br>
+Task t = deque.pollFirst();<br>
+<span class="cm">// Non-blocking, lock-free CAS ops</span>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 7: DEADLOCK -->
+<div class="section-title">
+  <div class="section-badge" style="background:#ff4d6d22;color:var(--red);">7</div>
+  <h2 style="color:var(--red);">Deadlock: Cause & Prevention</h2>
+  <div class="line"></div>
+</div>
+<div class="grid-2">
+  <div class="card red">
+    <div class="card-title">Deadlock Example</div>
+    <div class="code-block">
+<span class="cm">// Thread-1: locks A then B</span><br>
+<span class="kw">synchronized</span>(lockA) {<br>
+&nbsp;&nbsp;<span class="kw">synchronized</span>(lockB) { ... }<br>
+}<br>
+<span class="cm">// Thread-2: locks B then A</span><br>
+<span class="kw">synchronized</span>(lockB) {<br>
+&nbsp;&nbsp;<span class="kw">synchronized</span>(lockA) { ... } <span class="cm">// DEADLOCK!</span><br>
+}<br>
+<span class="cm">// T1 holds A, waiting for B</span><br>
+<span class="cm">// T2 holds B, waiting for A → stuck</span>
+    </div>
+  </div>
+  <div class="card green">
+    <div class="card-title">Prevention Strategies</div>
+    <div class="good-bad">
+      <div class="good"><strong>Lock ordering:</strong> always acquire locks in same fixed order</div>
+      <div class="good"><strong>tryLock with timeout:</strong> ReentrantLock.tryLock(1, SECONDS)</div>
+      <div class="good"><strong>Single lock:</strong> merge into one lock where possible</div>
+      <div class="good"><strong>Lock-free algorithms:</strong> use Atomic* / ConcurrentHashMap</div>
+    </div>
+    <div class="code-block" style="margin-top:8px;">
+<span class="cm">// Safe: tryLock with timeout</span><br>
+<span class="kw">if</span>(lockA.tryLock(1, <span class="cls">SECONDS</span>)) {<br>
+&nbsp;&nbsp;<span class="kw">try</span> {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span>(lockB.tryLock(1, <span class="cls">SECONDS</span>)) {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">try</span> { doWork(); }<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">finally</span> { lockB.unlock(); }<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;} <span class="kw">finally</span> { lockA.unlock(); }<br>
+}
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 8: ATOMIC CLASSES -->
+<div class="section-title">
+  <div class="section-badge" style="background:#f5c51822;color:var(--yellow);">8</div>
+  <h2 style="color:var(--yellow);">Atomic Classes</h2>
+  <div class="line"></div>
+</div>
+<div class="grid-3">
+  <div class="card yellow">
+    <div class="card-title">AtomicInteger / AtomicLong</div>
+    <div class="card-desc">CAS-based atomic operations. No lock — just CPU instruction. For counters, sequence generators.</div>
+    <div class="code-block">
+<span class="cls">AtomicInteger</span> counter = <span class="kw">new</span> <span class="cls">AtomicInteger</span>(0);<br>
+counter.incrementAndGet(); <span class="cm">// atomic ++</span><br>
+counter.compareAndSet(5, 10); <span class="cm">// CAS</span><br>
+counter.getAndAdd(5); <span class="cm">// atomic +=5</span>
+    </div>
+  </div>
+  <div class="card blue">
+    <div class="card-title">AtomicReference + ABA Problem</div>
+    <div class="card-desc">CAS checks if reference equals expected. ABA: value changes A→B→A — CAS succeeds but logic is wrong.</div>
+    <div class="code-block">
+<span class="cm">// ABA fix: use AtomicStampedReference</span><br>
+<span class="cls">AtomicStampedReference</span>&lt;Node&gt; ref =<br>
+&nbsp;&nbsp;<span class="kw">new</span> <span class="cls">AtomicStampedReference</span>&lt;&gt;(node, 0);<br>
+<span class="kw">int</span>[] stamp = <span class="kw">new int</span>[1];<br>
+Node curr = ref.get(stamp);<br>
+ref.compareAndSet(curr, newNode, stamp[0], stamp[0]+1);
+    </div>
+  </div>
+  <div class="card teal">
+    <div class="card-title">LongAdder vs AtomicLong</div>
+    <div class="card-desc">Under high contention: LongAdder splits into per-thread cells. Sum at read. AtomicLong: single cell → contention.</div>
+    <div class="code-block">
+<span class="cm">// High-throughput counter (payment events):</span><br>
+<span class="cls">LongAdder</span> txnCount = <span class="kw">new</span> <span class="cls">LongAdder</span>();<br>
+txnCount.increment(); <span class="cm">// no contention</span><br>
+<span class="kw">long</span> total = txnCount.sum();<br><br>
+<span class="cm">// Use AtomicLong when you need</span><br>
+<span class="cm">// compareAndSet semantics</span>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 9: INTERVIEW QUICK-FIRE -->
+<div class="section-title">
+  <div class="section-badge" style="background:#ff4d6d22;color:var(--red);">9</div>
+  <h2 style="color:var(--red);">Interview Quick-Fire Q&amp;A</h2>
+  <div class="line"></div>
+</div>
+<div class="grid-2">
+  <div class="card red" style="padding:12px 16px;">
+    <div class="card-title">Must-Know Answers</div>
+    <div style="margin-top:8px;display:flex;flex-direction:column;gap:7px;">
+      <div class="qa-item"><span class="qa-q">Q: volatile vs synchronized?</span><br><span class="qa-a">→ volatile: visibility + ordering. synchronized: visibility + ordering + atomicity + mutual exclusion.</span></div>
+      <div class="qa-item"><span class="qa-q">Q: wait() vs sleep()?</span><br><span class="qa-a">→ wait(): releases lock, must be in synchronized, woken by notify(). sleep(): holds lock, time-based, interruptible.</span></div>
+      <div class="qa-item"><span class="qa-q">Q: notify() vs notifyAll()?</span><br><span class="qa-a">→ notify(): wakes one random waiting thread. notifyAll(): wakes all — prefer to avoid missed signals. notifyAll is safer.</span></div>
+      <div class="qa-item"><span class="qa-q">Q: What is spurious wakeup?</span><br><span class="qa-a">→ Thread wakes from wait() without notify(). Always check condition in a while loop, never if.</span></div>
+      <div class="qa-item"><span class="qa-q">Q: Daemon vs user thread?</span><br><span class="qa-a">→ JVM exits when all user threads finish. Daemon threads (GC, finalizer) die automatically. Set via thread.setDaemon(true) before start().</span></div>
+      <div class="qa-item"><span class="qa-q">Q: What causes ConcurrentModificationException?</span><br><span class="qa-a">→ Modifying collection while iterating. Fix: Iterator.remove(), CopyOnWriteArrayList, or collect-then-remove.</span></div>
+    </div>
+  </div>
+  <div class="card" style="padding:12px 16px;">
+    <div class="card-title">Common Concurrency Bugs</div>
+    <div style="margin-top:8px;display:flex;flex-direction:column;gap:8px;">
+      <div class="qa-item"><span class="qa-q">Bug: Double-checked locking without volatile</span><br><span class="qa-a">→ Partially constructed object can be published. Fix: add volatile to the field. Or use Holder idiom / enum Singleton.</span></div>
+      <div class="qa-item"><span class="qa-q">Bug: Calling wait() outside synchronized block</span><br><span class="qa-a">→ Throws IllegalMonitorStateException. wait/notify must always be called while holding the object's monitor lock.</span></div>
+      <div class="qa-item"><span class="qa-q">Bug: ThreadLocal leak in thread pools</span><br><span class="qa-a">→ Thread pool reuses threads. ThreadLocal set but never removed → stale data bleeds into next request. Always call remove() in finally.</span></div>
+      <div class="qa-item"><span class="qa-q">Bug: Atomic compound actions</span><br><span class="qa-a">→ if(map.containsKey(k)) map.put(k,v) is NOT atomic even with ConcurrentHashMap. Use putIfAbsent() or computeIfAbsent().</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">Java Multithreading & Concurrency Cheat Sheet · Saket © 2026 · Covers: Thread Lifecycle · Synchronization · JMM · Locks · Concurrent Collections · Deadlock · Atomics</div>
+</body>
+</html>

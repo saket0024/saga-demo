@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Java ExecutorService Cheat Sheet</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;500;600;700;800;900&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0d0f14; --surface: #141720; --surface2: #1c2030; --border: #252a3a;
+    --orange: #ff6b2b; --yellow: #f5c518; --blue: #3b8eff; --teal: #00c9a7;
+    --purple: #a78bfa; --red: #ff4d6d; --green: #22c55e;
+    --text: #e8eaf0; --text-muted: #8892a4;
+    --mono: 'JetBrains Mono', monospace; --sans: 'Inter', sans-serif;
+  }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); padding: 24px; min-width: 900px; }
+  .header { text-align: center; margin-bottom: 28px; }
+  .header-eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: 3px; color: var(--orange); text-transform: uppercase; margin-bottom: 8px; }
+  .header h1 { font-size: 44px; font-weight: 900; letter-spacing: -1px; line-height: 1; }
+  .header h1 .accent { color: var(--orange); }
+  .header-sub { margin-top: 8px; font-size: 13px; color: var(--text-muted); font-family: var(--mono); }
+  .header-line { display: flex; align-items: center; gap: 10px; margin-top: 14px; justify-content: center; }
+  .pill { background: var(--orange); color: #fff; font-size: 10px; font-weight: 700; padding: 3px 10px; border-radius: 20px; letter-spacing: 1px; text-transform: uppercase; }
+  .pill.blue { background: var(--blue); } .pill.teal { background: var(--teal); color: #0d0f14; } .pill.purple { background: var(--purple); color: #0d0f14; } .pill.green { background: var(--green); color: #0d0f14; }
+  .section-title { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .section-badge { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; flex-shrink: 0; }
+  .section-title h2 { font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
+  .section-title .line { flex: 1; height: 1px; background: var(--border); }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 18px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; position: relative; overflow: hidden; }
+  .card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--accent, var(--orange)); }
+  .card.blue { --accent: var(--blue); } .card.teal { --accent: var(--teal); } .card.purple { --accent: var(--purple); } .card.yellow { --accent: var(--yellow); } .card.green { --accent: var(--green); } .card.red { --accent: var(--red); }
+  .card-title { font-size: 12px; font-weight: 700; color: var(--accent, var(--orange)); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; }
+  .card-desc { font-size: 11.5px; color: var(--text-muted); line-height: 1.5; }
+  .code-block { background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; font-family: var(--mono); font-size: 10.5px; color: var(--yellow); line-height: 1.6; margin-top: 8px; }
+  .code-block .kw { color: var(--blue); } .code-block .cm { color: var(--text-muted); } .code-block .str { color: var(--green); } .code-block .cls { color: var(--teal); }
+  .compare-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 6px; }
+  .compare-table th { background: var(--surface2); color: var(--text-muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; padding: 5px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+  .compare-table td { padding: 5px 8px; border-bottom: 1px solid var(--border); color: var(--text); font-size: 10.5px; vertical-align: top; }
+  .compare-table tr:last-child td { border-bottom: none; }
+  .hl { background: #ff6b2b22; color: var(--orange); padding: 1px 5px; border-radius: 3px; font-family: var(--mono); font-size: 10px; }
+  .hl.blue { background: #3b8eff22; color: var(--blue); } .hl.teal { background: #00c9a722; color: var(--teal); } .hl.green { background: #22c55e22; color: var(--green); } .hl.red { background: #ff4d6d22; color: var(--red); } .hl.purple { background: #a78bfa22; color: var(--purple); } .hl.yellow { background: #f5c51822; color: var(--yellow); }
+  .good-bad { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+  .good { font-size: 11px; color: var(--green); padding-left: 14px; position: relative; line-height: 1.4; }
+  .good::before { content: '✓'; position: absolute; left: 0; font-weight: 700; }
+  .bad { font-size: 11px; color: var(--red); padding-left: 14px; position: relative; line-height: 1.4; }
+  .bad::before { content: '✗'; position: absolute; left: 0; font-weight: 700; }
+  .qa-item { margin-bottom: 8px; font-size: 11px; }
+  .qa-q { color: var(--yellow); font-weight: 700; }
+  .qa-a { color: var(--text); font-size: 10.5px; margin-top: 2px; padding-left: 12px; }
+  .footer { text-align: center; margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); font-family: var(--mono); font-size: 11px; color: var(--text-muted); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-eyebrow">Java Interview Prep · Senior Engineer</div>
+  <h1><span class="accent">ExecutorService</span><span> & Concurrency Utils</span></h1>
+  <div class="header-sub">Thread Pools · Future · CompletableFuture · Latch · Barrier · Virtual Threads</div>
+  <div class="header-line">
+    <span class="pill">Java 21</span><span class="pill blue">Virtual Threads</span><span class="pill teal">CompletableFuture</span><span class="pill purple">Thread Pool Sizing</span>
+  </div>
+</div>
+
+<!-- SECTION 1: THREAD POOL TYPES -->
+<div class="section-title">
+  <div class="section-badge" style="background:#ff6b2b22;color:var(--orange);">1</div>
+  <h2 style="color:var(--orange);">Thread Pool Types</h2>
+  <div class="line"></div>
+</div>
+<div class="grid-4">
+  <div class="card">
+    <div class="card-title">FixedThreadPool(n)</div>
+    <div class="card-desc">Fixed n threads. Unbounded LinkedBlockingQueue. Excess tasks wait.</div>
+    <div class="code-block" style="font-size:10px;">
+<span class="cls">ExecutorService</span> ex =<br>
+&nbsp;&nbsp;<span class="cls">Executors</span>.newFixedThreadPool(8);<br>
+<span class="cm">// n = N_CPU for CPU-bound</span><br>
+<span class="cm">// n = 2×N_CPU for IO-bound</span>
+    </div>
+    <div class="bad" style="margin-top:6px;">Unbounded queue → OutOfMemoryError if tasks pile up</div>
+  </div>
+  <div class="card yellow">
+    <div class="card-title">CachedThreadPool</div>
+    <div class="card-desc">Creates threads on demand. Idle threads recycled after 60s. No queue.</div>
+    <div class="code-block" style="font-size:10px;">
+<span class="cls">ExecutorService</span> ex =<br>
+&nbsp;&nbsp;<span class="cls">Executors</span>.newCachedThreadPool();<br>
+<span class="cm">// Good: short-lived async tasks</span>
+    </div>
+    <div class="bad" style="margin-top:6px;">Thread explosion under high load → OOM in production</div>
+  </div>
+  <div class="card blue">
+    <div class="card-title">SingleThreadExecutor</div>
+    <div class="card-desc">Exactly 1 thread. Unbounded queue. Tasks run sequentially. No concurrency.</div>
+    <div class="code-block" style="font-size:10px;">
+<span class="cls">ExecutorService</span> ex =<br>
+&nbsp;&nbsp;<span class="cls">Executors</span>.newSingleThreadExecutor();<br>
+<span class="cm">// Good: sequential task ordering</span><br>
+<span class="cm">// e.g., sequential DB writes</span>
+    </div>
+    <div class="good" style="margin-top:6px;">Guarantees task ordering</div>
+  </div>
+  <div class="card teal">
+    <div class="card-title">ScheduledThreadPool</div>
+    <div class="card-desc">Runs tasks on schedule. Fixed delay or fixed rate. Underlying DelayedWorkQueue.</div>
+    <div class="code-block" style="font-size:10px;">
+<span class="cls">ScheduledExecutorService</span> se =<br>
+&nbsp;&nbsp;<span class="cls">Executors</span>.newScheduledThreadPool(2);<br>
+se.scheduleAtFixedRate(<br>
+&nbsp;&nbsp;task, 0, 5, <span class="cls">TimeUnit</span>.SECONDS);<br>
+se.schedule(task, 30, SECONDS);
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 2: THREADPOOLEXECUTOR ANATOMY -->
+<div class="section-title">
+  <div class="section-badge" style="background:#3b8eff22;color:var(--blue);">2</div>
+  <h2 style="color:var(--blue);">ThreadPoolExecutor Anatomy</h2>
+  <div class="line"></div>
+</div>
+<div class="grid-2">
+  <div class="card blue">
+    <div class="card-title">Constructor Parameters</div>
+    <div class="code-block">
+<span class="kw">new</span> <span class="cls">ThreadPoolExecutor</span>(<br>
+&nbsp;&nbsp;4,&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm">// corePoolSize</span><br>
+&nbsp;&nbsp;8,&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm">// maximumPoolSize</span><br>
+&nbsp;&nbsp;60L,&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm">// keepAliveTime</span><br>
+&nbsp;&nbsp;<span class="cls">TimeUnit</span>.SECONDS,&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm">// unit</span><br>
+&nbsp;&nbsp;<span class="kw">new</span> <span class="cls">ArrayBlockingQueue</span>&lt;&gt;(200),<span class="cm">// workQueue (bounded!)</span><br>
+&nbsp;&nbsp;<span class="kw">new</span> <span class="cls">ThreadFactoryBuilder</span>()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;.setNameFormat(<span class="str">"payment-%d"</span>).build(),<span class="cm">// threadFactory</span><br>
+&nbsp;&nbsp;<span class="kw">new</span> <span class="cls">ThreadPoolExecutor</span>.<span class="cls">CallerRunsPolicy</span>()<span class="cm">// rejectionHandler</span><br>
+);
+    </div>
+  </div>
+  <div class="card teal">
+    <div class="card-title">Task Routing Flow</div>
+    <div class="code-block">
+<span class="cm">// Task arrives → decision tree:</span><br>
+<span class="cm">1. active threads &lt; corePoolSize?</span><br>
+&nbsp;&nbsp;&nbsp;<span class="kw">→</span> Create new core thread, run task<br><br>
+<span class="cm">2. corePoolSize full, queue not full?</span><br>
+&nbsp;&nbsp;&nbsp;<span class="kw">→</span> Add task to work queue<br><br>
+<span class="cm">3. Queue full, threads &lt; maxPoolSize?</span><br>
+&nbsp;&nbsp;&nbsp;<span class="kw">→</span> Create new non-core thread, run task<br><br>
+<span class="cm">4. Queue full, threads = maxPoolSize?</span><br>
+&nbsp;&nbsp;&nbsp;<span class="kw">→</span> Invoke RejectedExecutionHandler<br><br>
+<span class="cm">// Idle non-core threads removed after keepAliveTime</span>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 3: REJECTION POLICIES -->
+<div class="section-title">
+  <div class="section-badge" style="background:#ff4d6d22;color:var(--red);">3</div>
+  <h2 style="color:var(--red);">Rejection Policies</h2>
+  <div class="line"></div>
+</div>
+<div class="grid-4">
+  <div class="card red">
+    <div class="card-title">AbortPolicy (default)</div>
+    <div class="card-desc">Throws <span style="color:var(--red);">RejectedExecutionException</span>. Caller must handle.</div>
+    <div class="code-block" style="font-size:10px;">
+<span class="cm">// Default behaviour:</span><br>
+<span class="kw">new</span> <span class="cls">ThreadPoolExecutor</span>.<span class="cls">AbortPolicy</span>()<br>
+<span class="cm">// Good: fail-fast, visible errors</span><br>
+<span class="cm">// Use: when rejection = critical failure</span>
+    </div>
+  </div>
+  <div class="card green">
+    <div class="card-title">CallerRunsPolicy</div>
+    <div class="card-desc">Rejected task runs in the <span style="color:var(--green);">calling thread</span>. Slows producer — natural backpressure.</div>
+    <div class="code-block" style="font-size:10px;">
+<span class="kw">new</span> <span class="cls">ThreadPoolExecutor</span>.<span class="cls">CallerRunsPolicy</span>()<br>
+<span class="cm">// Recommended for production!</span><br>
+<span class="cm">// Slows submitter, no tasks lost</span><br>
+<span class="cm">// Natural rate-limiting</span>
+    </div>
+  </div>
+  <div class="card yellow">
+    <div class="card-title">DiscardPolicy</div>
+    <div class="card-desc">Silently <span style="color:var(--yellow);">drops</span> rejected task. No exception. No log.</div>
+    <div class="code-block" style="font-size:10px;">
+<span class="kw">new</span> <span class="cls">ThreadPoolExecutor</span>.<span class="cls">DiscardPolicy</span>()<br>
+<span class="cm">// ⚠ Silent data loss!</span><br>
+<span class="cm">// Only use for truly idempotent,</span><br>
+<span class="cm">// non-critical background tasks</span>
+    </div>
+  </div>
+  <div class="card purple">
+    <div class="card-title">DiscardOldestPolicy</div>
+    <div class="card-desc">Drops the <span style="color:var(--purple);">oldest queued</span> task, then retries submitting the new one.</div>
+    <div class="code-block" style="font-size:10px;">
+<span class="kw">new</span> <span class="cls">ThreadPoolExecutor</span>.<span class="cls">DiscardOldestPolicy</span>()<br>
+<span class="cm">// Prioritises newer tasks</span><br>
+<span class="cm">// Risk: oldest task may be critical</span><br>
+<span class="cm">// Use: metrics / heartbeat tasks</span>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 4: FUTURE & CALLABLE -->
+<div class="section-title">
+  <div class="section-badge" style="background:#00c9a722;color:var(--teal);">4</div>
+  <h2 style="color:var(--teal);">Future & Callable</h2>
+  <div class="line"></div>
+</div>
+<div class="grid-3">
+  <div class="card teal">
+    <div class="card-title">Callable&lt;T&gt;</div>
+    <div class="code-block">
+<span class="cm">// Returns result, can throw checked exception</span><br>
+<span class="cls">Callable</span>&lt;PaymentResult&gt; task = () -> {<br>
+&nbsp;&nbsp;<span class="kw">return</span> gateway.charge(request);<br>
+};<br>
+<span class="cls">Future</span>&lt;PaymentResult&gt; f = executor.submit(task);
+    </div>
+  </div>
+  <div class="card blue">
+    <div class="card-title">Future&lt;T&gt; Methods</div>
+    <div class="code-block" style="font-size:10px;">
+f.get();              <span class="cm">// blocks forever — DANGEROUS</span><br>
+f.get(5, <span class="cls">SECONDS</span>);   <span class="cm">// always use timeout!</span><br>
+f.cancel(<span class="kw">true</span>);      <span class="cm">// interrupt running thread</span><br>
+f.isDone();           <span class="cm">// non-blocking check</span><br>
+f.isCancelled();      <span class="cm">// was it cancelled?</span><br><br>
+<span class="cm">// invokeAll — wait for ALL:</span><br>
+List&lt;Future&lt;R&gt;&gt; futs = exec.invokeAll(tasks);<br>
+<span class="cm">// invokeAny — wait for FIRST success:</span><br>
+R result = exec.invokeAny(tasks);
+    </div>
+  </div>
+  <div class="card purple">
+    <div class="card-title">Proper Shutdown</div>
+    <div class="code-block">
+executor.shutdown(); <span class="cm">// no new tasks; wait existing</span><br>
+<span class="kw">try</span> {<br>
+&nbsp;&nbsp;<span class="kw">if</span>(!executor.awaitTermination(30, <span class="cls">SECONDS</span>)) {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;executor.shutdownNow(); <span class="cm">// interrupt running</span><br>
+&nbsp;&nbsp;}<br>
+} <span class="kw">catch</span> (<span class="cls">InterruptedException</span> e) {<br>
+&nbsp;&nbsp;executor.shutdownNow();<br>
+&nbsp;&nbsp;Thread.currentThread().interrupt();<br>
+}
+    </div>
+    <div class="bad" style="margin-top:6px;">Never call shutdownNow() without shutdown() first</div>
+  </div>
+</div>
+
+<!-- SECTION 5: COMPLETABLEFUTURE -->
+<div class="section-title">
+  <div class="section-badge" style="background:#f5c51822;color:var(--yellow);">5</div>
+  <h2 style="color:var(--yellow);">CompletableFuture</h2>
+  <div class="line"></div>
+</div>
+<div class="grid-3">
+  <div class="card yellow">
+    <div class="card-title">Creation</div>
+    <div class="code-block" style="font-size:10px;">
+<span class="cm">// Async with result:</span><br>
+<span class="cls">CompletableFuture</span>&lt;String&gt; cf =<br>
+&nbsp;&nbsp;<span class="cls">CompletableFuture</span>.supplyAsync(<br>
+&nbsp;&nbsp;&nbsp;&nbsp;() -&gt; gateway.charge(req), executor);<br><br>
+<span class="cm">// Async no result:</span><br>
+<span class="cls">CompletableFuture</span>.runAsync(<br>
+&nbsp;&nbsp;() -&gt; emailSvc.send(msg), executor);
+    </div>
+  </div>
+  <div class="card blue">
+    <div class="card-title">Chaining</div>
+    <div class="code-block" style="font-size:10px;">
+<span class="cm">// thenApply: transform result (sync)</span><br>
+cf.thenApply(r -&gt; parseResult(r))<br><br>
+<span class="cm">// thenAccept: consume (sync, no return)</span><br>
+cf.thenAccept(r -&gt; log.info(r))<br><br>
+<span class="cm">// thenApplyAsync: transform (async)</span><br>
+cf.thenApplyAsync(r -&gt; enrich(r), executor)<br><br>
+<span class="cm">// exceptionally: error handling</span><br>
+cf.exceptionally(ex -&gt; defaultResult())<br><br>
+<span class="cm">// thenCompose: flatMap for CF</span><br>
+cf.thenCompose(r -&gt; asyncEnrich(r))
+    </div>
+  </div>
+  <div class="card teal">
+    <div class="card-title">Combining</div>
+    <div class="code-block" style="font-size:10px;">
+<span class="cm">// thenCombine: both complete → merge</span><br>
+cfA.thenCombine(cfB, (a, b) -&gt; a + b)<br><br>
+<span class="cm">// allOf: wait for ALL to complete</span><br>
+<span class="cls">CompletableFuture</span>.allOf(cf1, cf2, cf3)<br>
+&nbsp;&nbsp;.thenRun(() -&gt; processAll());<br><br>
+<span class="cm">// anyOf: first to complete wins</span><br>
+<span class="cls">CompletableFuture</span>.anyOf(cf1, cf2, cf3)<br>
+&nbsp;&nbsp;.thenAccept(result -&gt; use(result));<br><br>
+<span class="cm">// Payment pipeline example:</span><br>
+<span class="cls">CompletableFuture</span>.supplyAsync(() -&gt; validate(req))<br>
+&nbsp;&nbsp;.thenApplyAsync(v -&gt; tokenize(v))<br>
+&nbsp;&nbsp;.thenApplyAsync(t -&gt; charge(t))<br>
+&nbsp;&nbsp;.exceptionally(ex -&gt; declined(ex));
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 6: COUNTDOWN LATCH / BARRIER / PHASER -->
+<div class="section-title">
+  <div class="section-badge" style="background:#a78bfa22;color:var(--purple);">6</div>
+  <h2 style="color:var(--purple);">Latch · Barrier · Phaser</h2>
+  <div class="line"></div>
+</div>
+<div class="grid-3">
+  <div class="card purple">
+    <div class="card-title">CountDownLatch</div>
+    <div class="card-desc">One-time. Count → 0 → waiting threads released. <span style="color:var(--purple);">Cannot be reset.</span></div>
+    <div class="code-block" style="font-size:10px;">
+<span class="cls">CountDownLatch</span> latch = <span class="kw">new</span> <span class="cls">CountDownLatch</span>(3);<br>
+<span class="cm">// 3 workers each call:</span><br>
+latch.countDown(); <span class="cm">// 3→2→1→0</span><br>
+<span class="cm">// Main thread waits:</span><br>
+latch.await(10, <span class="cls">SECONDS</span>);<br>
+<span class="cm">// Use: wait for N services to start</span>
+    </div>
+  </div>
+  <div class="card blue">
+    <div class="card-title">CyclicBarrier</div>
+    <div class="card-desc">N threads wait for each other. <span style="color:var(--blue);">Reusable</span> — resets automatically. Barrier action runs once all arrive.</div>
+    <div class="code-block" style="font-size:10px;">
+<span class="cls">CyclicBarrier</span> barrier =<br>
+&nbsp;&nbsp;<span class="kw">new</span> <span class="cls">CyclicBarrier</span>(3, () -&gt; {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;System.out.println(<span class="str">"All ready!"</span>);<br>
+&nbsp;&nbsp;});<br>
+barrier.await(); <span class="cm">// each thread calls this</span><br>
+<span class="cm">// Use: multi-phase simulations, batch sync</span>
+    </div>
+  </div>
+  <div class="card teal">
+    <div class="card-title">Phaser</div>
+    <div class="card-desc">Flexible N-phase coordination. Parties can register/deregister dynamically. Supersedes both Latch and Barrier.</div>
+    <div class="code-block" style="font-size:10px;">
+<span class="cls">Phaser</span> phaser = <span class="kw">new</span> <span class="cls">Phaser</span>(1); <span class="cm">// main=1</span><br>
+phaser.register(); <span class="cm">// add worker</span><br>
+phaser.arriveAndAwaitAdvance(); <span class="cm">// sync</span><br>
+phaser.arriveAndDeregister(); <span class="cm">// leave</span><br>
+<span class="cm">// Use: dynamic thread count per phase</span>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 7: VIRTUAL THREADS (JAVA 21) -->
+<div class="section-title">
+  <div class="section-badge" style="background:#22c55e22;color:var(--green);">7</div>
+  <h2 style="color:var(--green);">Virtual Threads — Java 21</h2>
+  <div class="line"></div>
+</div>
+<div class="grid-2">
+  <div class="card green">
+    <div class="card-title">Creating Virtual Threads</div>
+    <div class="code-block">
+<span class="cm">// Option 1: Thread.ofVirtual()</span><br>
+Thread vt = Thread.ofVirtual()<br>
+&nbsp;&nbsp;.name(<span class="str">"payment-vt"</span>)<br>
+&nbsp;&nbsp;.start(() -&gt; processPayment(req));<br><br>
+<span class="cm">// Option 2: ExecutorService (best for pools)</span><br>
+<span class="kw">try</span> (<span class="cls">ExecutorService</span> ex =<br>
+&nbsp;&nbsp;Executors.newVirtualThreadPerTaskExecutor()) {<br>
+&nbsp;&nbsp;ex.submit(() -&gt; processPayment(req));<br>
+} <span class="cm">// auto-close shuts down executor</span><br><br>
+<span class="cm">// Each task gets its own virtual thread!</span><br>
+<span class="cm">// 1 million concurrent tasks? No problem.</span>
+    </div>
+  </div>
+  <div class="card blue">
+    <div class="card-title">Platform vs Virtual Threads</div>
+    <table class="compare-table">
+      <tr><th>Property</th><th>Platform Thread</th><th>Virtual Thread</th></tr>
+      <tr><td>Stack size</td><td>~1 MB</td><td>~few KB (grows)</td></tr>
+      <tr><td>OS thread</td><td>1:1 mapping</td><td>M:N via carrier</td></tr>
+      <tr><td>Creation cost</td><td>Expensive</td><td>Cheap (~microsec)</td></tr>
+      <tr><td>Max practical</td><td>~10,000</td><td>Millions</td></tr>
+      <tr><td>Blocking IO</td><td>Blocks OS thread</td><td>Unmounts carrier</td></tr>
+      <tr><td>CPU-bound</td><td>Good</td><td>No benefit</td></tr>
+      <tr><td>synchronized</td><td>Works fine</td><td>May pin carrier</td></tr>
+    </table>
+    <div style="margin-top:8px;font-size:10.5px;color:var(--text-muted);">⚠ Avoid <span class="hl">synchronized</span> in virtual thread code — pins carrier thread. Use <span class="hl blue">ReentrantLock</span> instead.</div>
+  </div>
+</div>
+
+<!-- SECTION 8: INTERVIEW QUICK-FIRE -->
+<div class="section-title">
+  <div class="section-badge" style="background:#ff4d6d22;color:var(--red);">8</div>
+  <h2 style="color:var(--red);">Interview Quick-Fire Q&amp;A</h2>
+  <div class="line"></div>
+</div>
+<div class="grid-2">
+  <div class="card red" style="padding:12px 16px;">
+    <div class="card-title">Must-Know Answers</div>
+    <div style="margin-top:8px;display:flex;flex-direction:column;gap:7px;">
+      <div class="qa-item"><span class="qa-q">Q: shutdown() vs shutdownNow()?</span><br><span class="qa-a">→ shutdown(): no new tasks; waits for running/queued to complete. shutdownNow(): interrupts running tasks, returns queued tasks as List. Use shutdown() first, then shutdownNow() on timeout.</span></div>
+      <div class="qa-item"><span class="qa-q">Q: What is thread starvation?</span><br><span class="qa-a">→ Low-priority threads never get CPU time because high-priority threads always run. Fixed pool with many long tasks + submitted short tasks → short tasks starve. Use fair queues or separate pools.</span></div>
+      <div class="qa-item"><span class="qa-q">Q: Why avoid newCachedThreadPool in prod?</span><br><span class="qa-a">→ Unlimited thread creation. Under high load, creates thousands of threads → OutOfMemoryError. Always use ThreadPoolExecutor with bounded queue and maxPoolSize.</span></div>
+      <div class="qa-item"><span class="qa-q">Q: Thread pool sizing formula?</span><br><span class="qa-a">→ CPU-bound: N_cpu + 1 threads. IO-bound: N_cpu × (1 + W/C) where W=wait time, C=compute time. For payment service: mostly IO-bound → 2-4× CPU count.</span></div>
+      <div class="qa-item"><span class="qa-q">Q: CountDownLatch vs CyclicBarrier?</span><br><span class="qa-a">→ Latch: one-shot, non-reusable. Barrier: reusable, all threads sync at same point. Latch: 1 waiter, N counters. Barrier: N waiters, all must arrive. Barrier has optional barrier action.</span></div>
+    </div>
+  </div>
+  <div class="card" style="padding:12px 16px;">
+    <div class="card-title">Common Mistakes</div>
+    <div style="margin-top:8px;display:flex;flex-direction:column;gap:8px;">
+      <div class="qa-item"><span class="qa-q">Bug: Future.get() without timeout</span><br><span class="qa-a">→ Blocks forever if task hangs. Always use get(5, TimeUnit.SECONDS) and handle TimeoutException.</span></div>
+      <div class="qa-item"><span class="qa-q">Bug: Swallowing InterruptedException</span><br><span class="qa-a">→ Catching InterruptedException and doing nothing loses the interrupt signal. Always re-interrupt: Thread.currentThread().interrupt().</span></div>
+      <div class="qa-item"><span class="qa-q">Bug: Exception in Runnable swallowed</span><br><span class="qa-a">→ Runnable.run() swallows unchecked exceptions silently. Set Thread.setDefaultUncaughtExceptionHandler() or use Callable instead.</span></div>
+      <div class="qa-item"><span class="qa-q">Bug: Executor not shut down</span><br><span class="qa-a">→ ExecutorService threads are non-daemon — JVM won't exit. Always shut down executor in @PreDestroy or try-with-resources (Java 19+: AutoCloseable).</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">Java ExecutorService & Concurrency Utilities Cheat Sheet · Saket © 2026 · Covers: Thread Pools · Future · CompletableFuture · Latch/Barrier · Virtual Threads</div>
+</body>
+</html>
